@@ -250,4 +250,4 @@ node scripts/capture.mjs   # README images, from the built demo (npm run build:d
 
 ## License
 
-MIT © 2026 Raphael Pellerin
+MIT © 2026 Raphael Pelerin
