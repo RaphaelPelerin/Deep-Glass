@@ -74,6 +74,7 @@ function updatePane(pane: Pane) {
         thickness: num(cs, '--dg-thickness', bezel * 0.5) * strength,
         ior: num(cs, '--dg-ior', 1.5),
         magnify: num(cs, '--dg-magnify', 1),
+        fold: num(cs, '--dg-fold', 1),
       },
       {
         blur: num(cs, '--dg-blur', 1.5) + num(cs, '--dg-frost', 0),

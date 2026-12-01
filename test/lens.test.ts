@@ -32,7 +32,7 @@ describe('bend', () => {
 });
 
 describe('rimProfile', () => {
-  it('never folds the view back (no mirrored copies at the rim)', () => {
+  it('without fold, never turns the view over (no mirrored copies at the rim)', () => {
     for (const thickness of [4, 10, 40, 200]) {
       const rim = rimProfile({ bezel: 20, thickness, ior: 1.5 }, 256);
       const step = 20 / 256;
@@ -40,6 +40,20 @@ describe('rimProfile', () => {
         expect(i * step + rim[i]).toBeGreaterThan((i - 1) * step + rim[i - 1]);
       }
     }
+  });
+
+  it('with fold, turns the view over near the edge, and shows what is past the rim', () => {
+    const bezel = 20;
+    const rim = rimProfile({ bezel, thickness: 40, ior: 1.5, fold: 1 }, 256);
+    const seen = [...rim].map((o, i) => (i / 256) * bezel + o);
+    // what the very edge shows lies past the rim, inside the pane
+    expect(seen[0]).toBeGreaterThan(bezel);
+    // going outwards from the flat middle, the view first moves out, then turns back in
+    const turn = seen.indexOf(Math.min(...seen));
+    expect(turn).toBeGreaterThan(40);
+    expect(turn).toBeLessThan(200);
+    expect(seen[0]).toBeGreaterThan(seen[turn] + 10);
+    expect(rim[256]).toBeCloseTo(0, 6);
   });
 
   it('keeps within the rim, and ends flat', () => {

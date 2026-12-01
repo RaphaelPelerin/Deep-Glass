@@ -36,6 +36,7 @@
    */
   --dg-refraction: 1; /* how strongly the rim bends, 0 = flat glass */
   --dg-ior: 1.5; /* index of refraction */
+  --dg-fold: 1; /* near the edge the rim turns the view over: a mirrored copy, 0 = never */
   --dg-dispersion: 0.5; /* color fringes along the rim, 0–1 */
   --dg-frost: 0; /* extra frosting for every pane, px */
 

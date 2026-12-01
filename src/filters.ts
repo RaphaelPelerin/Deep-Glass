@@ -227,6 +227,7 @@ export function acquire(shape: LensShape, optics: Optics, ready: () => void): { 
     thickness: round(shape.thickness, 0.5),
     ior: round(shape.ior, 0.01),
     magnify: round(shape.magnify, 0.01),
+    fold: round(shape.fold ?? 0, 0.05),
   };
   const o: Optics = {
     blur: round(optics.blur, 0.1),

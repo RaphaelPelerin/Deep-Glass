@@ -178,6 +178,7 @@ Every setting is a CSS custom property: set it on `:root` for the page, on a sec
 | `--dg-saturation` | `1.7` (dark: `1.45`) | |
 | `--dg-brightness` | `1.05` (dark: `0.84`) | |
 | `--dg-magnify` | `1` | Magnifies the whole pane: a loupe |
+| `--dg-fold` | `1` | Near the edge, the rim turns the view over: a mirrored copy of what is just inside, and shapes that curl round the corners. `0` keeps the view from ever turning over, up to `1.5` reaches deeper |
 | `--dg-tint` | translucent white (dark: smoke) | The glass color |
 | `--dg-accent` | `#0a84ff` | Tinted buttons, sliders, focus rings |
 | `--dg-on` | `#34c759` | Switches when on |

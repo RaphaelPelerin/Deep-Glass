@@ -7,6 +7,10 @@
  * further inwards. So the rim shows what lies a little inside it, stretched out to the edge, the
  * way a shop window's edge does; the flat middle shows the backdrop as is. That offset, pixel by
  * pixel, is a displacement map for `feDisplacementMap`.
+ *
+ * A thick, rounded edge does more than stretch: past a point, rays bend so far that the rim shows
+ * what lies beyond that point, upside down. A mirrored copy of the text above it, the shapes curling
+ * round the corners: `fold` brings that in, 0 keeps the view from ever turning over.
  */
 
 export interface LensShape {
@@ -23,6 +27,8 @@ export interface LensShape {
   ior: number;
   /** magnification of the whole pane, 1 = none (a loupe, for thumbs) */
   magnify: number;
+  /** the rim turns the view over near the edge: a mirrored copy of what is inside, 0–1.5 */
+  fold?: number;
 }
 
 export interface LensMap {
@@ -58,7 +64,7 @@ export function bend(t: number, lens: Pick<LensShape, 'thickness' | 'ior'>): num
  * The offset across the rim, from the edge (index 0) to where it turns flat: physical, then
  * tamed so the view never folds back on itself (no mirrored copies) nor reaches past the rim.
  */
-export function rimProfile(lens: Pick<LensShape, 'bezel' | 'thickness' | 'ior'>, steps = 512): Float32Array {
+export function rimProfile(lens: Pick<LensShape, 'bezel' | 'thickness' | 'ior' | 'fold'>, steps = 512): Float32Array {
   const out = new Float32Array(steps + 1);
   for (let i = 0; i <= steps; i++) out[i] = bend(i / steps, lens);
   // the edge shows at most 80% of the rim's width inwards
@@ -74,6 +80,28 @@ export function rimProfile(lens: Pick<LensShape, 'bezel' | 'thickness' | 'ior'>,
   }
   // and it lands smoothly on the flat middle
   for (let i = 0; i <= steps; i++) out[i] *= 1 - Math.pow(i / steps, 6);
+  const fold = Math.max(0, Math.min(1.5, lens.fold ?? 0));
+  if (!fold) return out;
+  // the folded rim, as what each point shows (0 the edge, 1 where it turns flat, in rim widths):
+  // from the flat middle outwards, the view first squeezes in down to `low` at the fold, then
+  // turns over and runs back inwards, past the rim, to `high` at the very edge
+  const at = 0.42;
+  const low = 0.5;
+  const high = 1 + 0.6 * fold;
+  for (let i = 0; i <= steps; i++) {
+    const x = i / steps;
+    let seen: number;
+    if (x >= at) {
+      // smooth on both ends: still at the fold, as steep as the flat middle where it joins it
+      const u = (x - at) / (1 - at);
+      seen = low + (1 - low) * (1.84 * u * u - 0.84 * u * u * u);
+    } else {
+      const u = (at - x) / at;
+      seen = low + (high - low) * Math.pow(u, 1.5);
+    }
+    const folded = (seen - x) * lens.bezel;
+    out[i] += (folded - out[i]) * Math.min(1, fold);
+  }
   return out;
 }
 
@@ -86,7 +114,9 @@ export function lensMap(shape: LensShape, resolution = 1): LensMap {
   const radius = Math.max(0, Math.min(shape.radius, hw, hh));
   const bezel = Math.max(0.5, Math.min(shape.bezel, hw, hh));
   const STEPS = 512;
-  const rim = rimProfile({ bezel, thickness: shape.thickness, ior: shape.ior }, STEPS);
+  const rim = rimProfile({ bezel, thickness: shape.thickness, ior: shape.ior, fold: shape.fold }, STEPS);
+  // a folded rim curls the shapes round the corners further: two rims meet there
+  const curl = 0.35 * Math.min(1, shape.fold ?? 0);
   // the bending turns around corners more gradually than the outline does: no seams where the
   // flat middle's own corner would be sharp
   const turn = Math.min(Math.max(radius, bezel * 1.6), hw, hh);
@@ -128,7 +158,8 @@ export function lensMap(shape: LensShape, resolution = 1): LensMap {
       let dx = 0;
       let dy = 0;
       if (depth < bezel) {
-        const s = rim[Math.round((depth / bezel) * STEPS)];
+        const corner = tx > 0 && ty > 0 ? Math.min(tx, ty) / turn : 0;
+        const s = rim[Math.round((depth / bezel) * STEPS)] * (1 + curl * corner);
         dx = -Math.sign(x) * nx * s;
         dy = -Math.sign(y) * ny * s;
       }
