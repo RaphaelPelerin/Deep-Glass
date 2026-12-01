@@ -1071,6 +1071,12 @@ button.dg-tile {
   opacity: 0.45;
 }
 
+/* small lenses (thumbs, drops) magnify what is under them: a rim that turns the view over would
+   only show doubled tracks and labels there */
+:where(.dg-slider__thumb, .dg-switch__thumb, .dg-droplet) {
+  --dg-fold: 0;
+}
+
 /* ---------- slider ---------- */
 
 .dg-slider {
@@ -1129,8 +1135,8 @@ button.dg-tile {
 .dg-slider[data-lifted] .dg-slider__thumb {
   --dg-refraction: inherit;
   --dg-magnify: 1.5;
-  -webkit-backdrop-filter: blur(10px) saturate(var(--dg-saturation));
-  backdrop-filter: var(--dg-filter, blur(10px) saturate(var(--dg-saturation)));
+  -webkit-backdrop-filter: blur(2px) saturate(var(--dg-saturation));
+  backdrop-filter: var(--dg-filter, blur(2px) saturate(var(--dg-saturation)));
   background-color: rgb(255 255 255 / 0.05);
   transform: scale(1.45, 1.6);
   transition:

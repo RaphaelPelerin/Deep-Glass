@@ -55,35 +55,54 @@ function radiusOf(value: string, w: number, h: number): number {
   return Math.min(first.endsWith('%') ? (v / 100) * Math.min(w, h) : v, w / 2, h / 2);
 }
 
+/** a pane's lens and optics, from its styles; `over` stands for a state it is not in yet */
+function lensOf(el: HTMLElement, w: number, h: number, cs: CSSStyleDeclaration, over: { magnify?: number; strength?: number } = {}) {
+  const bezel = num(cs, '--dg-bezel', 24);
+  const strength = over.strength ?? num(cs, '--dg-refraction', 1);
+  return {
+    strength,
+    shape: {
+      width: w,
+      height: h,
+      radius: radiusOf(el.style.getPropertyValue('--dg-corner') || cs.borderTopLeftRadius, w, h),
+      bezel,
+      thickness: num(cs, '--dg-thickness', bezel * 0.5) * strength,
+      ior: num(cs, '--dg-ior', 1.5),
+      magnify: over.magnify ?? num(cs, '--dg-magnify', 1),
+      fold: num(cs, '--dg-fold', 1),
+    },
+    optics: {
+      blur: num(cs, '--dg-blur', 1.5) + num(cs, '--dg-frost', 0),
+      dispersion: quality >= 1 ? 0 : num(cs, '--dg-dispersion', 0.5),
+      saturation: num(cs, '--dg-saturation', 1.7),
+      brightness: num(cs, '--dg-brightness', 1.05),
+    },
+  };
+}
+
+/**
+ * Makes ahead of time the lens a pane will have in a state it is about to take (a thumb about to be
+ * held): it is there the moment the state comes, instead of a frosted frame or two while it is made.
+ */
+export function prepare(el: HTMLElement, over: { magnify?: number; strength?: number }): void {
+  const pane = panes.get(el);
+  if (!pane || !refract || pane.w < 2 || pane.h < 2) return;
+  const { shape, optics, strength } = lensOf(el, pane.w, pane.h, getComputedStyle(el), over);
+  if (strength > 0) acquire(shape, optics, () => {});
+}
+
 function updatePane(pane: Pane) {
   const { el, w, h } = pane;
   if (!el.isConnected) return;
   const cs = getComputedStyle(el);
-  // slow device, last step: small panes stay frosted (see adapt)
-  const small = quality >= 3 && Math.min(w, h) <= SMALL;
-  const strength = small ? 0 : num(cs, '--dg-refraction', 1);
+  const lens = lensOf(el, w, h, cs);
+  // slow device, last step: small panes stay frosted (see adapt), but not a loupe that is being
+  // held: it is one pane, for a moment, and it is the whole point of holding it
+  const small = quality >= 3 && Math.min(w, h) <= SMALL && lens.shape.magnify <= 1;
+  const strength = small ? 0 : lens.strength;
   let next: { key: string; id: string } | null = null;
   if (refract && strength > 0 && w >= 2 && h >= 2) {
-    const bezel = num(cs, '--dg-bezel', 24);
-    next = acquire(
-      {
-        width: w,
-        height: h,
-        radius: radiusOf(el.style.getPropertyValue('--dg-corner') || cs.borderTopLeftRadius, w, h),
-        bezel,
-        thickness: num(cs, '--dg-thickness', bezel * 0.5) * strength,
-        ior: num(cs, '--dg-ior', 1.5),
-        magnify: num(cs, '--dg-magnify', 1),
-        fold: num(cs, '--dg-fold', 1),
-      },
-      {
-        blur: num(cs, '--dg-blur', 1.5) + num(cs, '--dg-frost', 0),
-        dispersion: quality >= 1 ? 0 : num(cs, '--dg-dispersion', 0.5),
-        saturation: num(cs, '--dg-saturation', 1.7),
-        brightness: num(cs, '--dg-brightness', 1.05),
-      },
-      () => queue(pane),
-    );
+    next = acquire(lens.shape, lens.optics, () => queue(pane));
     // its lens is being made: it keeps the one it has meanwhile, and comes back when it's ready
     // (a drop that grew would show where the old lens ends: it goes without for a frame or two)
     const grew = pane.made && (w > pane.made.w + 1 || h > pane.made.h + 1);

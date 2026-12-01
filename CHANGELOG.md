@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **The rim turns the view over**: near the edge, a thick rounded pane shows what lies just inside it upside down, a mirrored copy of the text above its bottom edge, and shapes curl round its corners. `--dg-fold` (default `1`, up to `1.5`) sets how far it reaches; `0` brings back the old rim that never turns over.
+- **The rim turns the view over**: near the edge, a thick rounded pane shows what lies just inside it upside down, a mirrored copy of the text above its bottom edge, and shapes curl round its corners. `--dg-fold` (default `1`, up to `1.5`) sets how far it reaches; `0` brings back the old rim that never turns over. Thumbs and drops keep `0`: they magnify what is under them, without doubled tracks.
+- A held slider thumb keeps its lens at every quality step, and its lens is made as the pointer comes near, so the first press shows it at once.
 - **Dropdowns**: a `dg-menu` with the `popover` attribute drops down from the button that points to it (`popovertarget`). It grows out of its button, stays inside the screen, and has keyboard support, checkable items, shortcuts, labels and a danger style.
 - **Submenus**: a menu row with its own `popovertarget`. They open on hover, forgive a pointer that cuts across other rows to reach them, flip at the edge of the screen, and follow the left and right arrows.
 - **Select**: `dg-select` around a native `<select>`, with groups and long lists that scroll inside the glass.

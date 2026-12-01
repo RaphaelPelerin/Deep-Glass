@@ -1,5 +1,5 @@
 import { dropdown, ITEMS, ownerOf, select } from './dropdown';
-import { defineControl, demote, refresh } from './runtime';
+import { defineControl, demote, prepare, refresh } from './runtime';
 import { prefersReducedMotion } from './support';
 import { table } from './table';
 
@@ -557,14 +557,20 @@ function slider(root: HTMLElement) {
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
   };
+  // the lens of the held thumb is made as the pointer comes near, not when it presses
+  const ready = () => prepare(thumb, { magnify: 1.5, strength: 1 });
   sync();
   input.addEventListener('input', sync);
   input.addEventListener('change', sync);
   input.addEventListener('pointerdown', down);
+  root.addEventListener('pointerenter', ready);
+  input.addEventListener('focus', ready);
   return () => {
     input.removeEventListener('input', sync);
     input.removeEventListener('change', sync);
     input.removeEventListener('pointerdown', down);
+    root.removeEventListener('pointerenter', ready);
+    input.removeEventListener('focus', ready);
     up();
   };
 }
