@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Deep Glass · test iPhone 2</title>
+    <title>Deep Glass · test iPhone 3</title>
     <style>
       :root {
         color-scheme: light;
@@ -49,13 +49,16 @@
         color: var(--ink);
       }
       .box {
-        display: block;
+        position: relative;
         width: 160px;
         height: 90px;
         border-radius: 14px;
         outline: 1px solid var(--line);
         background: #fff;
         overflow: hidden;
+      }
+      .box svg {
+        display: block;
       }
       .meta {
         margin-top: 18px;
@@ -69,32 +72,14 @@
     </style>
   </head>
   <body>
-    <h1>Deep Glass · test iPhone 2</h1>
+    <h1>Deep Glass · test iPhone 3</h1>
     <p>
-      Cette fois le contenu de chaque case est dessiné en SVG (des traits et du texte), pas en HTML.
-      Même chose : une capture de toute la page, deux s'il faut défiler. Case 0 : sans filtre.
+      Ça déforme sur iPhone. Maintenant, la netteté : chaque case essaie une façon de rendre la lentille plus nette.
+      Une capture de toute la page, et dis-moi laquelle est la plus nette.
     </p>
 
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
-        <filter id="flood" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feFlood flood-color="rgb(255,128,128)" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="img" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="lens" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feFlood flood-color="rgb(128,128,128)" x="0" y="0" width="160" height="90" result="still" />
-          <feImage id="lens-map" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="m" />
-          <feComposite in="m" in2="still" operator="over" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="blur" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse">
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
-        <!-- what every case draws: lines and a word -->
         <g id="scene">
           <rect width="160" height="90" fill="#fff" />
           <path d="M8 0V90M24 0V90M40 0V90M56 0V90M72 0V90M88 0V90M104 0V90M120 0V90M136 0V90M152 0V90" stroke="#1b1d26" stroke-width="2" />
@@ -109,67 +94,92 @@
     <p class="meta"><a href="/">Retour au site</a></p>
 
     <script>
-      // [number, filter, how it is set, moves, label]
-      const tests = [
-        [0, '', '', false, 'sans filtre (référence)'],
-        [1, 'blur', 'attr', false, 'flou SVG (doit être flou)'],
-        [2, 'flood', 'attr', false, 'couleur unie : décalé à gauche'],
-        [3, 'flood', 'attr', true, 'couleur unie, le mot bouge'],
-        [4, 'img', 'attr', false, 'image : le mot coupé en deux'],
-        [5, 'img', 'attr', true, 'image, le mot bouge'],
-        [6, 'lens', 'attr', true, 'lentille deep glass, bouge'],
-        [7, 'lens', 'css', true, 'lentille, filtre en CSS, bouge'],
-      ];
       const NS = 'http://www.w3.org/2000/svg';
+      const XLINK = 'http://www.w3.org/1999/xlink';
+
+      // a rounded lens map, mapK pixels per unit: near the rim the view is pulled outwards
+      const lensMap = (mapK) => {
+        const W = 160 * mapK, H = 90 * mapK, R = 26, RIM = 22;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const g = c.getContext('2d');
+        const img = g.createImageData(W, H);
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const px = (x + 0.5) / mapK, py = (y + 0.5) / mapK;
+            const qx = Math.max(Math.abs(px - 80) - (80 - R), 0), qy = Math.max(Math.abs(py - 45) - (45 - R), 0);
+            const out = Math.hypot(qx, qy);
+            const inside = Math.min(Math.max(Math.abs(px - 80) - (80 - R), Math.abs(py - 45) - (45 - R)), 0);
+            const t = Math.max(0, 1 - (R - (out + inside)) / RIM);
+            let dx = 0, dy = 0;
+            if (qx || qy) {
+              dx = (qx / (out || 1)) * Math.sign(px - 80);
+              dy = (qy / (out || 1)) * Math.sign(py - 45);
+            } else if (80 - Math.abs(px - 80) < 45 - Math.abs(py - 45)) dx = Math.sign(px - 80);
+            else dy = Math.sign(py - 45);
+            const s = t * t;
+            const i = (y * W + x) * 4;
+            img.data[i] = 128 - 127 * s * dx;
+            img.data[i + 1] = 128 - 127 * s * dy;
+            img.data[i + 2] = 128;
+            img.data[i + 3] = 255;
+          }
+        }
+        g.putImageData(img, 0, 0);
+        return c.toDataURL();
+      };
+
+      // one filter per case: k is how many times bigger the drawing is than the case
+      const defs = document.querySelector('defs');
+      const filter = (id, k, mapK) => {
+        const w = 160 * k, h = 90 * k;
+        const f = document.createElementNS(NS, 'filter');
+        f.id = id;
+        const attrs = { x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' };
+        for (const [a, v] of Object.entries(attrs)) f.setAttribute(a, v);
+        f.innerHTML =
+          `<feImage x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
+          `<feDisplacementMap in="SourceGraphic" in2="map" scale="${70 * k}" xChannelSelector="R" yChannelSelector="G"/>`;
+        const url = lensMap(mapK);
+        const im = f.querySelector('feImage');
+        im.setAttribute('href', url);
+        im.setAttributeNS(XLINK, 'xlink:href', url);
+        defs.append(f);
+      };
+
+      // [number, label, k (drawing scale), map pixels per unit, how the 3× drawing is brought back to the case]
+      const tests = [
+        [0, 'sans filtre (référence)', 1, 0, ''],
+        [1, 'comme avant : tout en 1×', 1, 1, ''],
+        [2, 'carte 3× plus fine', 1, 3, ''],
+        [3, 'dessin 3×, réduit par transform', 3, 3, 'transform'],
+        [4, 'dessin 3×, réduit par zoom', 3, 3, 'zoom'],
+        [5, 'dessin 3×, réduit par viewBox', 3, 3, 'viewbox'],
+      ];
       const grid = document.getElementById('grid');
       const moving = [];
-      for (const [n, filter, how, moves, label] of tests) {
+      for (const [n, label, k, mapK, how] of tests) {
+        const id = 'f' + n;
+        if (mapK) filter(id, k, mapK);
+        const w = 160 * k, h = 90 * k;
+        let size = `width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`;
+        let style = '';
+        if (how === 'transform') style = 'transform:scale(0.333333);transform-origin:0 0';
+        if (how === 'zoom') style = 'zoom:0.333333';
+        if (how === 'viewbox') size = `width="160" height="90" viewBox="0 0 ${w} ${h}"`;
         const fig = document.createElement('figure');
         fig.innerHTML =
-          `<svg class="box" viewBox="0 0 160 90" width="160" height="90"><g${filter && how === 'attr' ? ` filter="url(#${filter})"` : ''}${filter && how === 'css' ? ` style="filter:url(#${filter})"` : ''}>` +
-          `<use href="#scene"/><text x="30" y="56" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="#e0342a">Glass</text></g></svg>` +
-          `<figcaption><b>${n}</b> · ${label}</figcaption>`;
+          `<div class="box"><svg ${size} style="${style}"><g${mapK ? ` filter="url(#${id})"` : ''}><g transform="scale(${k})">` +
+          `<use href="#scene"/><text x="30" y="56" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="#e0342a">Glass</text>` +
+          `</g></g></svg></div><figcaption><b>${n}</b> · ${label}</figcaption>`;
         grid.append(fig);
-        if (moves) moving.push(fig.querySelector('text'));
+        moving.push(fig.querySelector('text'));
       }
 
-      // the deep glass lens map: a rounded lens, pulled outwards near its rim, from a canvas
-      const W = 80, H = 45, R = 22, RIM = 14;
-      const lens = document.createElement('canvas');
-      lens.width = W;
-      lens.height = H;
-      const g = lens.getContext('2d');
-      const img = g.createImageData(W, H);
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          const px = (x + 0.5) * 2, py = (y + 0.5) * 2;
-          const qx = Math.max(Math.abs(px - 80) - (80 - R), 0), qy = Math.max(Math.abs(py - 45) - (45 - R), 0);
-          const out = Math.hypot(qx, qy);
-          const inside = Math.min(Math.max(Math.abs(px - 80) - (80 - R), Math.abs(py - 45) - (45 - R)), 0);
-          const t = Math.max(0, 1 - (R - (out + inside)) / RIM);
-          let dx = 0, dy = 0;
-          if (qx || qy) {
-            dx = (qx / (out || 1)) * Math.sign(px - 80);
-            dy = (qy / (out || 1)) * Math.sign(py - 45);
-          } else if (80 - Math.abs(px - 80) < 45 - Math.abs(py - 45)) dx = Math.sign(px - 80);
-          else dy = Math.sign(py - 45);
-          const k = t * t;
-          const i = (y * W + x) * 4;
-          img.data[i] = 128 - 127 * k * dx;
-          img.data[i + 1] = 128 - 127 * k * dy;
-          img.data[i + 2] = 128;
-          img.data[i + 3] = 255;
-        }
-      }
-      g.putImageData(img, 0, 0);
-      const map = document.getElementById('lens-map');
-      const url = lens.toDataURL();
-      map.setAttribute('href', url);
-      map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
-
-      // the words that move: a slow sway, every frame
+      // the word sways across the lens's rim, every frame
       const sway = (now) => {
-        const x = 30 + Math.round(Math.sin(now / 600) * 14);
+        const x = 30 + Math.round(Math.sin(now / 700) * 34);
         for (const el of moving) el.setAttribute('x', String(x));
         requestAnimationFrame(sway);
       };
