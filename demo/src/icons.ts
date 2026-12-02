@@ -14,6 +14,8 @@ const PATHS: Record<string, string> = {
   play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
   copy: '<rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15V6a2.5 2.5 0 0 1 2.5-2.5h7"/>',
   sparkle: '<path d="M12 3.5 13.9 9l5.6 2-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-2z"/><path d="M19 3.5v3M17.5 5h3"/>',
+  horizon: '<path d="M3 17h18"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 6.5v2.5M5.8 10.3l1.6 1.6M18.2 10.3l-1.6 1.6"/><path d="M7 20.5h10"/>',
+  wave: '<path d="M3 9.5c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.3-2 4.5-2 2.3 2 4.5 2"/><path d="M3 15.5c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.3-2 4.5-2 2.3 2 4.5 2"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   type: '<path d="M5 7V4.5h14V7"/><path d="M12 4.5v15"/><path d="M9 19.5h6"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',

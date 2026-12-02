@@ -86,43 +86,24 @@ a {
   transition: opacity 0.9s ease;
 }
 
-[data-wallpaper='sunset'] .wp-sunset,
-[data-wallpaper='type'] .wp-type,
-[data-wallpaper='grid'] .wp-grid,
-[data-wallpaper='bloom'] .wp-bloom,
-[data-wallpaper='sky'] .wp-sky {
+[data-sky='on'] .wp-sky,
+[data-wallpaper='sunset'] .wp-words,
+[data-wallpaper='type'] .wp-type {
   opacity: 1;
 }
 
-/* like the reference card: a warm left, a cold right */
-.wp-sunset {
-  background:
-    radial-gradient(50% 42% at 0% 8%, #ff3b2f 0%, transparent 72%),
-    radial-gradient(30% 55% at 16% 64%, #ff9b1f 0%, transparent 72%),
-    radial-gradient(48% 60% at 100% 22%, #1d48ff 0%, transparent 70%),
-    radial-gradient(60% 46% at 78% 100%, #8fd2ff 0%, transparent 72%),
-    radial-gradient(36% 36% at 46% 40%, #6c3bff 0%, transparent 72%),
-    linear-gradient(115deg, #e5473b 0%, #ef7b2b 22%, #3b61f4 52%, #4a8cff 76%, #a8dbff 100%);
+/* deep-sky paints its own colors before its first frame; until its script runs, the sunset ones */
+.wp-sky {
+  background: linear-gradient(115deg, #e5473b 0%, #ef7b2b 22%, #3b61f4 52%, #4a8cff 76%, #a8dbff 100%);
 }
 
-/* embers on the left, a cold blue on the right */
-.wp-sunset::before {
-  background:
-    radial-gradient(42% 38% at 2% 10%, rgb(255 64 44 / 0.62) 0%, transparent 70%),
-    radial-gradient(26% 44% at 14% 72%, rgb(255 138 30 / 0.42) 0%, transparent 70%),
-    radial-gradient(40% 52% at 100% 18%, rgb(36 78 255 / 0.66) 0%, transparent 70%),
-    radial-gradient(52% 42% at 80% 104%, rgb(80 170 255 / 0.4) 0%, transparent 72%),
-    radial-gradient(30% 30% at 46% 40%, rgb(122 64 255 / 0.5) 0%, transparent 72%),
-    linear-gradient(115deg, #1a0708 0%, #120914 34%, #070a24 64%, #050b1c 100%);
+[data-dg-theme='dark'] .wp-sky {
+  background: #090b16;
 }
 
-.wp-sunset::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.35;
+/* the words of the first wallpaper, in the sky */
+.wp-words {
+  pointer-events: none;
 }
 
 .wp-word {
@@ -189,73 +170,6 @@ a {
 .wp-type p:nth-child(even) {
   translate: -14% 0;
 }
-
-.wp-grid {
-  background:
-    linear-gradient(rgb(255 255 255 / 0.26) 1.5px, transparent 1.5px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgb(255 255 255 / 0.26) 1.5px, transparent 1.5px) 0 0 / 44px 44px,
-    conic-gradient(from 210deg at 50% 50%, #ff4d6d, #ffb703, #3ddc97, #3a86ff, #8338ec, #ff4d6d);
-}
-
-/* the colors glow from the middle into the night, faint lines over everything */
-.wp-grid::before {
-  background:
-    linear-gradient(rgb(255 255 255 / 0.085) 1.5px, transparent 1.5px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgb(255 255 255 / 0.085) 1.5px, transparent 1.5px) 0 0 / 44px 44px,
-    radial-gradient(closest-side, rgb(4 5 12 / 0.2) 0%, rgb(4 5 12 / 0.72) 40%, #04050c 85%) center / 130vmax 130vmax no-repeat,
-    conic-gradient(from 210deg at 50% 50%, #ff4d6d, #ffb703, #3ddc97, #3a86ff, #8338ec, #ff4d6d);
-  background-color: #04050c;
-}
-
-.wp-bloom {
-  background: radial-gradient(80% 80% at 50% 40%, #182158, #090c1f);
-}
-
-/* deep-sky paints this color itself before its first frame */
-.wp-sky {
-  background: #04050d;
-}
-
-.wp-bloom::before {
-  background: radial-gradient(80% 80% at 50% 40%, #0b0f2a, #020308);
-}
-
-/* at night the discs turn into lights: a bright core that fades out */
-.wp-bloom span {
-  background: var(--c);
-  transition: background-color 0.7s ease;
-}
-
-.wp-bloom span::after {
-  content: '';
-  position: absolute;
-  inset: -18%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 55%, transparent) 42%, transparent 100%);
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-
-[data-dg-theme='dark'] .wp-bloom span {
-  background-color: transparent;
-}
-
-[data-dg-theme='dark'] .wp-bloom span::after {
-  opacity: 0.9;
-}
-
-.wp-bloom span {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.wp-bloom span:nth-child(1) { width: 46vmax; height: 46vmax; left: -8vmax; top: -10vmax; --c: #ff5470; }
-.wp-bloom span:nth-child(2) { width: 30vmax; height: 30vmax; right: 6vmax; top: 4vmax; --c: #ffcc33; }
-.wp-bloom span:nth-child(3) { width: 38vmax; height: 38vmax; right: -12vmax; bottom: -14vmax; --c: #3a7bff; }
-.wp-bloom span:nth-child(4) { width: 22vmax; height: 22vmax; left: 30vmax; bottom: 6vmax; --c: #2fe0a6; }
-.wp-bloom span:nth-child(5) { width: 14vmax; height: 14vmax; left: 46vmax; top: 18vmax; --c: #b35cff; }
-.wp-bloom span:nth-child(6) { width: 9vmax; height: 9vmax; left: 12vmax; bottom: 18vmax; --c: #fff; }
-.wp-bloom span:nth-child(7) { width: 18vmax; height: 18vmax; right: 34vmax; bottom: -6vmax; --c: #ff8a3d; }
 
 /* ---------- nav ---------- */
 
@@ -739,7 +653,19 @@ dialog.dg-sheet h3 {
   .footer {
     flex-direction: column;
   }
-  .dg-tabbar > [role='tab'] {
-    min-width: 64px;
+  /* six wallpapers on a phone: the dock spans the screen, each tab a sixth of it */
+  .dock {
+    display: flex;
+    width: calc(100vw - 16px);
+    max-width: 440px;
+  }
+  .dock > [role='tab'] {
+    flex: 1;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 10px;
+  }
+  .dock > [role='tab'] > svg {
+    width: 22px;
   }
 }

@@ -238,7 +238,7 @@ About 18 kB of JavaScript and 7 kB of CSS, gzipped. No dependencies.
 
 ## Pairs well with
 
-[deep-sky](https://github.com/RaphaelPelerin/deep-sky), a living cosmic background: glass panes over it bend the nebula and the stars.
+[deep-sky](https://github.com/RaphaelPelerin/deep-sky) ([demo](https://deep-sky-omega.vercel.app)), a living sky for the web: nebulae, sunsets over the sea, gradient meshes. Glass panes over it bend it, and most wallpapers of the [Deep Glass site](https://deep-glass.vercel.app) are deep-sky presets.
 
 ## Development
 

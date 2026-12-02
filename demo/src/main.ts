@@ -2,6 +2,7 @@ import '@fontsource-variable/inter';
 import 'deep-glass/style.css';
 import './style.css';
 import { toast, deepGlass, type GlassQuality } from 'deep-glass';
+import { createDeepSky, presets, type PresetName } from 'deep-sky-background';
 import { hydrateIcons, icon } from './icons';
 
 hydrateIcons();
@@ -18,6 +19,40 @@ try {
   // private mode: the system decides
 }
 let dark = picked ? picked === 'dark' : systemDark.matches;
+
+// ---------- the wallpapers are deep-sky (npm: deep-sky-background) ----------
+
+// a living sky drawn on the GPU, off the main thread: one preset per wallpaper, and a new one morphs
+// in. Clear glass shows each preset in its own light, dark glass at night
+const SKIES: Record<string, PresetName> = {
+  sunset: 'sunset',
+  mango: 'mango',
+  lagoon: 'lagoon',
+  synthwave: 'synthwave',
+  cosmos: 'cosmos',
+};
+let skyPreset: PresetName = SKIES[document.body.dataset.wallpaper!] ?? 'sunset';
+const skyOptions = () => ({
+  preset: skyPreset,
+  theme: dark ? ('dark' as const) : (presets[skyPreset].theme ?? 'dark'),
+});
+const sky = createDeepSky(document.querySelector<HTMLElement>('.wp-sky')!, {
+  ...skyOptions(),
+  fixed: false,
+  // clicks on the glass are for the glass
+  clickIgnore: '.dg, a, button, input, textarea, select, label, summary, [role="slider"]',
+});
+function showSky(wallpaper: string) {
+  const preset = SKIES[wallpaper];
+  document.body.dataset.sky = preset ? 'on' : 'off';
+  // the sky stops while another wallpaper is shown
+  if (!preset) return sky.pause();
+  sky.play();
+  if (preset !== skyPreset) {
+    skyPreset = preset;
+    sky.set(skyOptions());
+  }
+}
 const themeButton = document.querySelector<HTMLElement>('#theme')!;
 function applyTheme() {
   // the script sees the attribute change and makes every lens again with the dark optics
@@ -26,6 +61,7 @@ function applyTheme() {
   themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', dark ? 'Clear glass' : 'Dark glass');
+  sky.set({ theme: skyOptions().theme });
 }
 applyTheme();
 systemDark.addEventListener('change', (e) => {
@@ -70,37 +106,8 @@ themeButton.addEventListener('click', () => {
 $('#wallpapers').addEventListener('dg:change', (e) => {
   const value = (e as CustomEvent<{ value: string }>).detail.value;
   document.body.dataset.wallpaper = value;
-  showSky(value === 'sky');
+  showSky(value);
 });
-
-// deep-sky (npm: deep-sky-background): a GPU night sky drawn off the main thread. It's loaded the
-// first time Sky is picked (its own chunk), and the sky stops while it isn't shown
-let sky: { pause(): void; play(): void } | null = null;
-let skyLoad: Promise<unknown> | null = null;
-let skyWanted = false;
-function showSky(on: boolean) {
-  skyWanted = on;
-  if (sky) {
-    if (on) sky.play();
-    else sky.pause();
-    return;
-  }
-  if (!on) return;
-  skyLoad ??= import('deep-sky-background').then(
-    ({ createDeepSky }) => {
-      sky = createDeepSky($('.wp-sky'), {
-        fixed: false,
-        theme: 'dark',
-        // clicks on the glass are for the glass
-        clickIgnore: '.dg, a, button, input, textarea, select, label, summary, [role="slider"]',
-      });
-      if (!skyWanted) sky.pause();
-    },
-    () => {
-      skyLoad = null;
-    },
-  );
-}
 
 // ---------- toasts, sheet, copy ----------
 
