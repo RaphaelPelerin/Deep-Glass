@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Deep Glass · test iPhone 3</title>
+    <title>Deep Glass · test iPhone 4</title>
     <style>
       :root {
         color-scheme: light;
@@ -30,10 +30,9 @@
         margin: 0 0 12px;
         color: var(--muted);
       }
-      .grid {
+      .list {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 160px));
-        gap: 14px 12px;
+        gap: 14px;
         justify-content: center;
       }
       figure {
@@ -41,7 +40,7 @@
       }
       figcaption {
         margin-top: 4px;
-        font-size: 11.5px;
+        font-size: 12px;
         line-height: 1.25;
         color: var(--muted);
       }
@@ -49,16 +48,13 @@
         color: var(--ink);
       }
       .box {
-        position: relative;
-        width: 160px;
-        height: 90px;
-        border-radius: 14px;
+        display: block;
+        width: 320px;
+        height: 180px;
+        border-radius: 22px;
         outline: 1px solid var(--line);
         background: #fff;
         overflow: hidden;
-      }
-      .box svg {
-        display: block;
       }
       .meta {
         margin-top: 18px;
@@ -72,23 +68,13 @@
     </style>
   </head>
   <body>
-    <h1>Deep Glass · test iPhone 3</h1>
+    <h1>Deep Glass · test iPhone 4</h1>
     <p>
-      Ça déforme sur iPhone. Maintenant, la netteté : chaque case essaie une façon de rendre la lentille plus nette.
-      Une capture de toute la page, et dis-moi laquelle est la plus nette.
+      Deux façons de déformer, même lentille. La 1 passe par le filtre SVG de Safari, la 2 par WebGL, en pleine
+      résolution. Une capture, et dis-moi si la 2 est plus nette que la 1.
     </p>
 
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <defs>
-        <g id="scene">
-          <rect width="160" height="90" fill="#fff" />
-          <path d="M8 0V90M24 0V90M40 0V90M56 0V90M72 0V90M88 0V90M104 0V90M120 0V90M136 0V90M152 0V90" stroke="#1b1d26" stroke-width="2" />
-          <path d="M0 8H160M0 24H160M0 40H160M0 56H160M0 72H160M0 88H160" stroke="#c3c6d2" stroke-width="1" />
-        </g>
-      </defs>
-    </svg>
-
-    <div class="grid" id="grid"></div>
+    <div class="list" id="list"></div>
 
     <p class="meta" id="meta"></p>
     <p class="meta"><a href="/">Retour au site</a></p>
@@ -96,91 +82,174 @@
     <script>
       const NS = 'http://www.w3.org/2000/svg';
       const XLINK = 'http://www.w3.org/1999/xlink';
+      const W = 320, H = 180;
+      // the lens: corner radius, how far in from the rim it bends, how far it pulls (CSS px)
+      const R = 44, RIM = 34, SCALE = 44;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const FONT = '800 56px -apple-system, system-ui, sans-serif';
+      const TEXT_Y = 112;
+      const VX = Array.from({ length: 14 }, (_, i) => 12 + i * 24);
+      const HY = Array.from({ length: 8 }, (_, i) => 6 + i * 24);
+      const word = (now) => 40 + Math.round(Math.sin(now / 900) * 70);
 
-      // a rounded lens map, mapK pixels per unit: near the rim the view is pulled outwards
-      const lensMap = (mapK) => {
-        const W = 160 * mapK, H = 90 * mapK, R = 26, RIM = 22;
+      const list = document.getElementById('list');
+      const figure = (n, label, inner) => {
+        const fig = document.createElement('figure');
+        fig.innerHTML = `${inner}<figcaption><b>${n}</b> · ${label}</figcaption>`;
+        list.append(fig);
+        return fig;
+      };
+
+      // 0 and 1: the scene in SVG, without and with the SVG filter
+      const sceneSvg =
+        `<rect width="${W}" height="${H}" fill="#fff"/>` +
+        `<path d="${VX.map((x) => `M${x} 0V${H}`).join('')}" stroke="#1b1d26" stroke-width="2"/>` +
+        `<path d="${HY.map((y) => `M0 ${y}H${W}`).join('')}" stroke="#c3c6d2" stroke-width="1"/>` +
+        `<text x="40" y="${TEXT_Y}" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="56" fill="#e0342a">Glass</text>`;
+      const svgBox = (filter) =>
+        `<svg class="box" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g${filter ? ' filter="url(#lens)"' : ''}>${sceneSvg}</g></svg>`;
+      const moving = [];
+      moving.push(figure(0, 'sans déformation (référence)', svgBox(false)).querySelector('text'));
+      moving.push(figure(1, 'filtre SVG de Safari', svgBox(true)).querySelector('text'));
+
+      // the SVG filter's map, as fine as the screen
+      const lensAt = (px, py) => {
+        const ax = Math.abs(px - W / 2) - (W / 2 - R), ay = Math.abs(py - H / 2) - (H / 2 - R);
+        const qx = Math.max(ax, 0), qy = Math.max(ay, 0);
+        const out = Math.hypot(qx, qy);
+        const t = Math.max(0, 1 - (R - (out + Math.min(Math.max(ax, ay), 0))) / RIM);
+        let dx = 0, dy = 0;
+        if (out > 0) {
+          dx = (qx / out) * Math.sign(px - W / 2);
+          dy = (qy / out) * Math.sign(py - H / 2);
+        } else if (ax > ay) dx = Math.sign(px - W / 2);
+        else dy = Math.sign(py - H / 2);
+        return [t * t * dx, t * t * dy];
+      };
+      {
+        const mw = Math.round(W * dpr), mh = Math.round(H * dpr);
         const c = document.createElement('canvas');
-        c.width = W;
-        c.height = H;
+        c.width = mw;
+        c.height = mh;
         const g = c.getContext('2d');
-        const img = g.createImageData(W, H);
-        for (let y = 0; y < H; y++) {
-          for (let x = 0; x < W; x++) {
-            const px = (x + 0.5) / mapK, py = (y + 0.5) / mapK;
-            const qx = Math.max(Math.abs(px - 80) - (80 - R), 0), qy = Math.max(Math.abs(py - 45) - (45 - R), 0);
-            const out = Math.hypot(qx, qy);
-            const inside = Math.min(Math.max(Math.abs(px - 80) - (80 - R), Math.abs(py - 45) - (45 - R)), 0);
-            const t = Math.max(0, 1 - (R - (out + inside)) / RIM);
-            let dx = 0, dy = 0;
-            if (qx || qy) {
-              dx = (qx / (out || 1)) * Math.sign(px - 80);
-              dy = (qy / (out || 1)) * Math.sign(py - 45);
-            } else if (80 - Math.abs(px - 80) < 45 - Math.abs(py - 45)) dx = Math.sign(px - 80);
-            else dy = Math.sign(py - 45);
-            const s = t * t;
-            const i = (y * W + x) * 4;
-            img.data[i] = 128 - 127 * s * dx;
-            img.data[i + 1] = 128 - 127 * s * dy;
+        const img = g.createImageData(mw, mh);
+        for (let y = 0; y < mh; y++) {
+          for (let x = 0; x < mw; x++) {
+            const [dx, dy] = lensAt((x + 0.5) / dpr, (y + 0.5) / dpr);
+            const i = (y * mw + x) * 4;
+            img.data[i] = 128 - 127 * dx;
+            img.data[i + 1] = 128 - 127 * dy;
             img.data[i + 2] = 128;
             img.data[i + 3] = 255;
           }
         }
         g.putImageData(img, 0, 0);
-        return c.toDataURL();
-      };
-
-      // one filter per case: k is how many times bigger the drawing is than the case
-      const defs = document.querySelector('defs');
-      const filter = (id, k, mapK) => {
-        const w = 160 * k, h = 90 * k;
-        const f = document.createElementNS(NS, 'filter');
-        f.id = id;
-        const attrs = { x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' };
-        for (const [a, v] of Object.entries(attrs)) f.setAttribute(a, v);
-        f.innerHTML =
-          `<feImage x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
-          `<feDisplacementMap in="SourceGraphic" in2="map" scale="${70 * k}" xChannelSelector="R" yChannelSelector="G"/>`;
-        const url = lensMap(mapK);
-        const im = f.querySelector('feImage');
+        const url = c.toDataURL();
+        const defs = document.createElementNS(NS, 'svg');
+        defs.setAttribute('width', '0');
+        defs.setAttribute('height', '0');
+        defs.style.position = 'absolute';
+        defs.innerHTML =
+          `<filter id="lens" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+          `<feImage x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="map"/>` +
+          `<feDisplacementMap in="SourceGraphic" in2="map" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+        const im = defs.querySelector('feImage');
         im.setAttribute('href', url);
         im.setAttributeNS(XLINK, 'xlink:href', url);
-        defs.append(f);
-      };
-
-      // [number, label, k (drawing scale), map pixels per unit, how the 3× drawing is brought back to the case]
-      const tests = [
-        [0, 'sans filtre (référence)', 1, 0, ''],
-        [1, 'comme avant : tout en 1×', 1, 1, ''],
-        [2, 'carte 3× plus fine', 1, 3, ''],
-        [3, 'dessin 3×, réduit par transform', 3, 3, 'transform'],
-        [4, 'dessin 3×, réduit par zoom', 3, 3, 'zoom'],
-        [5, 'dessin 3×, réduit par viewBox', 3, 3, 'viewbox'],
-      ];
-      const grid = document.getElementById('grid');
-      const moving = [];
-      for (const [n, label, k, mapK, how] of tests) {
-        const id = 'f' + n;
-        if (mapK) filter(id, k, mapK);
-        const w = 160 * k, h = 90 * k;
-        let size = `width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"`;
-        let style = '';
-        if (how === 'transform') style = 'transform:scale(0.333333);transform-origin:0 0';
-        if (how === 'zoom') style = 'zoom:0.333333';
-        if (how === 'viewbox') size = `width="160" height="90" viewBox="0 0 ${w} ${h}"`;
-        const fig = document.createElement('figure');
-        fig.innerHTML =
-          `<div class="box"><svg ${size} style="${style}"><g${mapK ? ` filter="url(#${id})"` : ''}><g transform="scale(${k})">` +
-          `<use href="#scene"/><text x="30" y="56" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="#e0342a">Glass</text>` +
-          `</g></g></svg></div><figcaption><b>${n}</b> · ${label}</figcaption>`;
-        grid.append(fig);
-        moving.push(fig.querySelector('text'));
+        document.body.prepend(defs);
       }
+
+      // 2: the same scene drawn in a canvas at the screen's resolution, bent by WebGL
+      const gl2 = figure(2, 'WebGL, pleine résolution', `<canvas class="box"></canvas>`).querySelector('canvas');
+      const glCase = (() => {
+        gl2.width = Math.round(W * dpr);
+        gl2.height = Math.round(H * dpr);
+        const gl = gl2.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+        if (!gl) {
+          gl2.insertAdjacentHTML('afterend', '<p>WebGL indisponible</p>');
+          return null;
+        }
+        const scene = document.createElement('canvas');
+        scene.width = gl2.width;
+        scene.height = gl2.height;
+        const g = scene.getContext('2d');
+        const vs = `attribute vec2 pos; varying vec2 v;
+          void main() { v = vec2(pos.x * 0.5 + 0.5, 0.5 - pos.y * 0.5); gl_Position = vec4(pos, 0.0, 1.0); }`;
+        const fs = `precision highp float;
+          uniform sampler2D tex; uniform vec2 size; uniform float R, RIM, SCALE; varying vec2 v;
+          void main() {
+            vec2 p = v * size, c = size * 0.5;
+            vec2 a = abs(p - c) - (c - R);
+            vec2 q = max(a, 0.0);
+            float o = length(q);
+            float t = max(0.0, 1.0 - (R - (o + min(max(a.x, a.y), 0.0))) / RIM);
+            vec2 d;
+            if (o > 0.0) d = q / o * sign(p - c);
+            else if (a.x > a.y) d = vec2(sign(p.x - c.x), 0.0);
+            else d = vec2(0.0, sign(p.y - c.y));
+            vec2 src = p - 0.5 * SCALE * t * t * d;
+            gl_FragColor = texture2D(tex, src / size);
+          }`;
+        const shader = (type, code) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, code);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+          return s;
+        };
+        const prog = gl.createProgram();
+        gl.attachShader(prog, shader(gl.VERTEX_SHADER, vs));
+        gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, 'pos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(gl.getUniformLocation(prog, 'size'), W, H);
+        gl.uniform1f(gl.getUniformLocation(prog, 'R'), R);
+        gl.uniform1f(gl.getUniformLocation(prog, 'RIM'), RIM);
+        gl.uniform1f(gl.getUniformLocation(prog, 'SCALE'), SCALE);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.viewport(0, 0, gl2.width, gl2.height);
+        return (x) => {
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, W, H);
+          g.lineWidth = 2;
+          g.strokeStyle = '#1b1d26';
+          g.beginPath();
+          for (const vx of VX) {
+            g.moveTo(vx, 0);
+            g.lineTo(vx, H);
+          }
+          g.stroke();
+          g.lineWidth = 1;
+          g.strokeStyle = '#c3c6d2';
+          g.beginPath();
+          for (const hy of HY) {
+            g.moveTo(0, hy);
+            g.lineTo(W, hy);
+          }
+          g.stroke();
+          g.font = FONT;
+          g.fillStyle = '#e0342a';
+          g.fillText('Glass', x, TEXT_Y);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        };
+      })();
 
       // the word sways across the lens's rim, every frame
       const sway = (now) => {
-        const x = 30 + Math.round(Math.sin(now / 700) * 34);
+        const x = word(now);
         for (const el of moving) el.setAttribute('x', String(x));
+        glCase?.(x);
         requestAnimationFrame(sway);
       };
       requestAnimationFrame(sway);
