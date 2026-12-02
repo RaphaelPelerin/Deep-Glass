@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Deep Glass · test iPhone</title>
+    <title>Deep Glass · test iPhone 2</title>
     <style>
       :root {
         color-scheme: light;
@@ -48,37 +48,14 @@
       figcaption b {
         color: var(--ink);
       }
-      /* what each filter bends: lines, so a shift or a bulge shows at once, and a word */
       .box {
-        position: relative;
+        display: block;
         width: 160px;
         height: 90px;
         border-radius: 14px;
         outline: 1px solid var(--line);
         background: #fff;
         overflow: hidden;
-      }
-      .content {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-      }
-      .scene {
-        position: absolute;
-        inset: 0;
-        background:
-          repeating-linear-gradient(90deg, #1b1d26 0 2px, transparent 2px 16px),
-          repeating-linear-gradient(0deg, #c3c6d2 0 1px, transparent 1px 16px);
-      }
-      .word {
-        position: absolute;
-        left: 28px;
-        top: 26px;
-        font: 800 30px/1 -apple-system, system-ui, sans-serif;
-        letter-spacing: -0.03em;
-        color: #e0342a;
-        background: #fff;
-        padding: 0 4px;
       }
       .meta {
         margin-top: 18px;
@@ -92,102 +69,71 @@
     </style>
   </head>
   <body>
-    <h1>Deep Glass · test iPhone</h1>
+    <h1>Deep Glass · test iPhone 2</h1>
     <p>
-      Chaque case essaie une façon de déformer. Fais une capture de toute la page (deux s'il faut défiler)
-      et envoie-la. Case 0 : sans filtre, pour comparer.
+      Cette fois le contenu de chaque case est dessiné en SVG (des traits et du texte), pas en HTML.
+      Même chose : une capture de toute la page, deux s'il faut défiler. Case 0 : sans filtre.
     </p>
 
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
-        <!-- 1, 2: a flat map, everything shifts left -->
         <filter id="flood" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
           <feFlood flood-color="rgb(255,128,128)" result="map" />
           <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        <!-- 3–8: a map in an image: the left half pushes left, the right half right (the word splits) -->
-        <filter id="img-href" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="map" />
+        <filter id="img" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="map" />
           <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        <filter id="img-xlink" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feImage xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAGCAYAAADDl76dAAAAF0lEQVR4nGP439DwnxjMQCweNXDwGQgAfZQrXHDDAb8AAAAASUVORK5CYII=" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="img-late" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feImage id="late" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="40" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <!-- 9, 10: a lens made of primitives only: a box, blurred, its slopes -->
-        <filter id="prim" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-          <feFlood flood-color="#fff" x="12" y="12" width="136" height="66" result="box" />
-          <feGaussianBlur in="box" stdDeviation="9" result="h" />
-          <feConvolveMatrix in="h" order="3" kernelMatrix="0 0 0 1 0 -1 0 0 0" divisor="1" bias="0.5" preserveAlpha="false" edgeMode="duplicate" result="dx" />
-          <feConvolveMatrix in="h" order="3" kernelMatrix="0 1 0 0 0 0 0 -1 0" divisor="1" bias="0.5" preserveAlpha="false" edgeMode="duplicate" result="dy" />
-          <feColorMatrix in="dx" type="matrix" values="0 0 0 1 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="rx" />
-          <feColorMatrix in="dy" type="matrix" values="0 0 0 0 0  0 0 0 1 0  0 0 0 0 0  0 0 0 0 1" result="gy" />
-          <feComposite in="rx" in2="gy" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="map" />
-          <feDisplacementMap in="SourceGraphic" in2="map" scale="700" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <!-- 11, 12: like deep glass: a rounded lens map drawn in a canvas, set once the page runs -->
         <filter id="lens" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
           <feFlood flood-color="rgb(128,128,128)" x="0" y="0" width="160" height="90" result="still" />
           <feImage id="lens-map" x="0" y="0" width="160" height="90" preserveAspectRatio="none" result="m" />
           <feComposite in="m" in2="still" operator="over" result="map" />
           <feDisplacementMap in="SourceGraphic" in2="map" scale="60" xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        <filter id="blur" x="0" y="0" width="160" height="90" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+        <!-- what every case draws: lines and a word -->
+        <g id="scene">
+          <rect width="160" height="90" fill="#fff" />
+          <path d="M8 0V90M24 0V90M40 0V90M56 0V90M72 0V90M88 0V90M104 0V90M120 0V90M136 0V90M152 0V90" stroke="#1b1d26" stroke-width="2" />
+          <path d="M0 8H160M0 24H160M0 40H160M0 56H160M0 72H160M0 88H160" stroke="#c3c6d2" stroke-width="1" />
+        </g>
       </defs>
     </svg>
 
     <div class="grid" id="grid"></div>
 
     <p class="meta" id="meta"></p>
-    <p class="meta"><a href="/">Retour au site</a> · avec la lentille « drag me » posée sur le titre, une capture du site aide aussi.</p>
+    <p class="meta"><a href="/">Retour au site</a></p>
 
     <script>
+      // [number, filter, how it is set, moves, label]
       const tests = [
-        [0, '', false, 'sans filtre (référence)'],
-        [1, 'flood', false, 'couleur unie : tout décalé à gauche'],
-        [2, 'flood', true, 'couleur unie, le mot bouge'],
-        [3, 'img-href', false, 'image (href) : le mot coupé en deux'],
-        [4, 'img-href', true, 'image (href), le mot bouge'],
-        [5, 'img-xlink', false, 'image (xlink:href) : coupé en deux'],
-        [6, 'img-xlink', true, 'image (xlink:href), bouge'],
-        [7, 'img-late', false, 'image posée par le script'],
-        [8, 'img-late', true, 'image posée par le script, bouge'],
-        [9, 'prim', false, 'lentille sans image : bords bombés'],
-        [10, 'prim', true, 'lentille sans image, bouge'],
-        [11, 'lens', true, 'lentille comme deep glass, bouge'],
+        [0, '', '', false, 'sans filtre (référence)'],
+        [1, 'blur', 'attr', false, 'flou SVG (doit être flou)'],
+        [2, 'flood', 'attr', false, 'couleur unie : décalé à gauche'],
+        [3, 'flood', 'attr', true, 'couleur unie, le mot bouge'],
+        [4, 'img', 'attr', false, 'image : le mot coupé en deux'],
+        [5, 'img', 'attr', true, 'image, le mot bouge'],
+        [6, 'lens', 'attr', true, 'lentille deep glass, bouge'],
+        [7, 'lens', 'css', true, 'lentille, filtre en CSS, bouge'],
       ];
+      const NS = 'http://www.w3.org/2000/svg';
       const grid = document.getElementById('grid');
       const moving = [];
-      for (const [n, filter, moves, label] of tests) {
+      for (const [n, filter, how, moves, label] of tests) {
         const fig = document.createElement('figure');
         fig.innerHTML =
-          `<div class="box"><div class="content"${filter ? ` style="filter:url(#${filter});-webkit-filter:url(#${filter})"` : ''}>` +
-          `<div class="scene"></div><span class="word">Glass</span></div></div>` +
+          `<svg class="box" viewBox="0 0 160 90" width="160" height="90"><g${filter && how === 'attr' ? ` filter="url(#${filter})"` : ''}${filter && how === 'css' ? ` style="filter:url(#${filter})"` : ''}>` +
+          `<use href="#scene"/><text x="30" y="56" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="30" letter-spacing="-1" fill="#e0342a">Glass</text></g></svg>` +
           `<figcaption><b>${n}</b> · ${label}</figcaption>`;
         grid.append(fig);
-        if (moves) moving.push(fig.querySelector('.word'));
+        if (moves) moving.push(fig.querySelector('text'));
       }
 
-      // the maps a script makes, like deep glass does: a canvas, a data URL, set on both attributes
-      const XLINK = 'http://www.w3.org/1999/xlink';
-      const setHref = (el, url) => {
-        el.setAttribute('href', url);
-        el.setAttributeNS(XLINK, 'xlink:href', url);
-      };
-      const split = document.createElement('canvas');
-      split.width = 20;
-      split.height = 6;
-      const s = split.getContext('2d');
-      s.fillStyle = 'rgb(255,128,128)';
-      s.fillRect(0, 0, 10, 6);
-      s.fillStyle = 'rgb(0,128,128)';
-      s.fillRect(10, 0, 10, 6);
-      setTimeout(() => setHref(document.getElementById('late'), split.toDataURL()), 300);
-
-      // a rounded lens: near the rim the view is pulled outwards (a bulge), flat in the middle
+      // the deep glass lens map: a rounded lens, pulled outwards near its rim, from a canvas
       const W = 80, H = 45, R = 22, RIM = 14;
       const lens = document.createElement('canvas');
       lens.width = W;
@@ -196,13 +142,11 @@
       const img = g.createImageData(W, H);
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
-          // distance to the rounded rectangle's edge, and the direction to it
           const px = (x + 0.5) * 2, py = (y + 0.5) * 2;
           const qx = Math.max(Math.abs(px - 80) - (80 - R), 0), qy = Math.max(Math.abs(py - 45) - (45 - R), 0);
           const out = Math.hypot(qx, qy);
           const inside = Math.min(Math.max(Math.abs(px - 80) - (80 - R), Math.abs(py - 45) - (45 - R)), 0);
-          const d = R - (out + inside); // distance in from the edge
-          const t = Math.max(0, 1 - d / RIM);
+          const t = Math.max(0, 1 - (R - (out + inside)) / RIM);
           let dx = 0, dy = 0;
           if (qx || qy) {
             dx = (qx / (out || 1)) * Math.sign(px - 80);
@@ -218,12 +162,15 @@
         }
       }
       g.putImageData(img, 0, 0);
-      setTimeout(() => setHref(document.getElementById('lens-map'), lens.toDataURL()), 300);
+      const map = document.getElementById('lens-map');
+      const url = lens.toDataURL();
+      map.setAttribute('href', url);
+      map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
 
       // the words that move: a slow sway, every frame
       const sway = (now) => {
-        const x = Math.round(Math.sin(now / 600) * 14);
-        for (const el of moving) el.style.transform = `translateX(${x}px)`;
+        const x = 30 + Math.round(Math.sin(now / 600) * 14);
+        for (const el of moving) el.setAttribute('x', String(x));
         requestAnimationFrame(sway);
       };
       requestAnimationFrame(sway);
