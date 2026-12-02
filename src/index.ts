@@ -13,8 +13,13 @@ const levelOf = (q: GlassQuality | number): 'auto' | number =>
 export interface DeepGlassOptions {
   /** where to look for glass (default: the whole document) */
   root?: ParentNode;
-  /** real refraction where the browser can do it (Chromium); false: frosted glass everywhere (default true) */
-  refraction?: boolean;
+  /**
+   * true (default): real refraction of the backdrop where the browser can (Chromium); elsewhere
+   * (Safari, every iPhone browser, Firefox) panes with `data-dg-mirror` bend copies of what is under
+   * them, the others frost. 'mirror': mirrors everywhere, to see what Safari gets. false: frosted
+   * glass everywhere
+   */
+  refraction?: boolean | 'mirror';
   /** highlights face the pointer and glare follows it (default true) */
   light?: boolean;
   /** lighter effects when the page drops under 45 frames a second, back when it can (default true) */

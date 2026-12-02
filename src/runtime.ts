@@ -1,4 +1,5 @@
 import { acquire, release, repaint } from './filters';
+import { mirrorOff, mirrorOn, mirrorsOff } from './mirror';
 import { canRefract, prefersReducedMotion } from './support';
 
 /** the glass material: these refract (or frost) what is behind them */
@@ -22,7 +23,8 @@ interface Pane {
 export type Setup = (el: HTMLElement) => (() => void) | void;
 
 export interface RuntimeOptions {
-  refraction: boolean;
+  /** true: the backdrop where the browser can, mirrors elsewhere; 'mirror': mirrors only; false: frosted */
+  refraction: boolean | 'mirror';
   light: boolean;
   adaptive: boolean;
 }
@@ -35,7 +37,12 @@ const controls: [string, Setup][] = [];
 const roots = new Set<ParentNode>();
 let options: RuntimeOptions = { refraction: true, light: true, adaptive: true };
 let refract = false;
+/** the backdrop can't be bent here: panes with `data-dg-mirror` bend copies of what is under them */
+let mirroring = false;
 let started = false;
+
+/** this pane bends something: its backdrop, or its mirror */
+const bends = (el: HTMLElement) => refract || (mirroring && el.hasAttribute('data-dg-mirror'));
 
 // ---------- refraction ----------
 
@@ -86,7 +93,7 @@ function lensOf(el: HTMLElement, w: number, h: number, cs: CSSStyleDeclaration, 
  */
 export function prepare(el: HTMLElement, over: { magnify?: number; strength?: number }): void {
   const pane = panes.get(el);
-  if (!pane || !refract || pane.w < 2 || pane.h < 2) return;
+  if (!pane || !bends(el) || pane.w < 2 || pane.h < 2) return;
   const { shape, optics, strength } = lensOf(el, pane.w, pane.h, getComputedStyle(el), over);
   if (strength > 0) acquire(shape, optics, () => {});
 }
@@ -101,7 +108,7 @@ function updatePane(pane: Pane) {
   const small = quality >= 3 && Math.min(w, h) <= SMALL && lens.shape.magnify <= 1;
   const strength = small ? 0 : lens.strength;
   let next: { key: string; id: string } | null = null;
-  if (refract && strength > 0 && w >= 2 && h >= 2) {
+  if (bends(el) && strength > 0 && w >= 2 && h >= 2) {
     next = acquire(lens.shape, lens.optics, () => queue(pane));
     // its lens is being made: it keeps the one it has meanwhile, and comes back when it's ready
     // (a drop that grew would show where the old lens ends: it goes without for a frame or two)
@@ -111,12 +118,16 @@ function updatePane(pane: Pane) {
   pane.made = next ? { w, h } : undefined;
   if (pane.key) release(pane.key);
   pane.key = next?.key ?? null;
-  if (next) {
+  if (next && !refract) {
+    // the backdrop can't be bent: the copies of what is under the pane are
+    mirrorOn(el, next.id);
+  } else if (next) {
     el.style.setProperty('--dg-filter', `url(#${next.id})`);
     el.dataset.dgRefracts = '';
   } else {
     el.style.removeProperty('--dg-filter');
     delete el.dataset.dgRefracts;
+    mirrorOff(el);
   }
 }
 
@@ -669,9 +680,11 @@ export function demote(el: HTMLElement): void {
   }
   el.style.removeProperty('--dg-filter');
   delete el.dataset.dgRefracts;
+  mirrorOff(el);
 }
 
 function detach(el: HTMLElement) {
+  mirrorOff(el);
   const pane = panes.get(el);
   if (pane) {
     if (pane.key) release(pane.key);
@@ -743,7 +756,8 @@ const onAway = () => outside(false);
 
 export function start(root: ParentNode, opts: RuntimeOptions): void {
   options = opts;
-  refract = opts.refraction && canRefract();
+  refract = opts.refraction === true && canRefract();
+  mirroring = opts.refraction !== false && !refract;
   document.documentElement.toggleAttribute('data-dg-refraction', refract);
   if (!started) {
     started = true;
@@ -776,6 +790,7 @@ export function stop(): void {
   mutations.disconnect();
   roots.clear();
   for (const el of [...panes.keys(), ...lit, ...cleanups.keys()]) detach(el);
+  mirrorsOff();
   for (const el of document.querySelectorAll<HTMLElement>('[data-dg-refracts]')) {
     el.style.removeProperty('--dg-filter');
     delete el.dataset.dgRefracts;

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Mirrors: refraction on iPhone, Safari and Firefox.** These browsers can't bend the backdrop, so glass there only frosted it. A pane with `data-dg-mirror="selector"` now holds live copies of what lies under it and bends them with its lens: the text under it bends, its edge turns it over, the rest stays frosted. The copies follow the pane while it moves, swells or stretches. `refraction: 'mirror'` shows it in Chrome.
+- The site: its lens bends the title on iPhone, and the note no longer sends iPhone users to Chrome (Chrome there is WebKit too).
+
 ## 0.3.0 (2026-12-02)
 
 - **Quality by hand**: `quality: 'auto' | 'ultra' | 'high' | 'medium' | 'low'` (or 0 to 3) and `glass.setQuality()`. Auto adapts to the device as before; a level holds. `glass.qualityMode` tells which. The site has a switch for it in Optics, remembered between visits.

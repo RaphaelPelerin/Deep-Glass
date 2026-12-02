@@ -192,7 +192,7 @@ After changing them from JavaScript, call `refresh()`.
 ```ts
 const glass = deepGlass({
   root: document,   // where to look for glass; elements added later are picked up
-  refraction: true, // false: frosted glass everywhere
+  refraction: true, // false: frosted glass everywhere; 'mirror': what Safari and iPhone get
   light: true,      // highlights face the pointer
   adaptive: true,   // lighter effects when the page drops under 45 frames a second
   quality: 'auto',  // or 'ultra', 'high', 'medium', 'low': a level that holds
@@ -216,7 +216,18 @@ lensMap(shape);                     // the displacement map itself, for your own
 
 ## Browser support
 
-Real refraction needs SVG filters in `backdrop-filter`, which only Chromium renders: Chrome, Edge, Opera, Brave, Arc, Samsung Internet. Safari and Firefox get frosted glass (blur and saturation) with the same rim, light, shadows and interactions. Without JavaScript, everything is styled and usable; the switches and sliders are native inputs.
+Real refraction of the backdrop needs SVG filters in `backdrop-filter`, which only Chromium renders: Chrome, Edge, Opera, Brave, Arc, Samsung Internet. Safari, Firefox and every browser on iPhone (they all run WebKit, Chrome included) get frosted glass (blur and saturation) with the same rim, light, shadows and interactions. Without JavaScript, everything is styled and usable; the switches and sliders are native inputs.
+
+### Mirrors: refraction on iPhone, Safari and Firefox
+
+These browsers can't bend what is behind an element, but they can bend its own content. Name what lies under a pane with `data-dg-mirror`, and there the pane holds live copies of it, lined up with the originals, and bends them with its lens: the text under it really bends, its edge shows it upside down, and the rest of the backdrop stays frosted.
+
+```html
+<h1 class="title">Glass that bends light.</h1>
+<div class="dg lens" data-dg-mirror=".title, .wallpaper-words">…</div>
+```
+
+The copies follow the pane while it moves, scrolls, swells or stretches, and fade with their originals. Chromium bends the backdrop itself and ignores the attribute. Keep mirrors for a few panes (a lens, a hero card) over a few elements: each copy is the element and what it holds, frozen in its computed styles, so a copy shows what the original looked like when it was taken (it is taken again after a theme change). `deepGlass({ refraction: 'mirror' })` shows in Chrome what Safari gets.
 
 Glass inside glass doesn't refract the page (a browser rule for nested backdrop filters): that's what `dg-tile` is for inside cards. The drops of segmented controls and tab bars do bend what is under them: the labels.
 

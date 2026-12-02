@@ -70,9 +70,12 @@ systemDark.addEventListener('change', (e) => {
   applyTheme();
 });
 
-// ?frosted shows what Safari and Firefox get
+// ?mirror shows what Safari, an iPhone and Firefox get; ?frosted, glass that never bends
 const params = new URLSearchParams(location.search);
-const glass = deepGlass({ refraction: !params.has('frosted'), light: !params.has('nolight') });
+const glass = deepGlass({
+  refraction: params.has('frosted') ? false : params.has('mirror') ? 'mirror' : true,
+  light: !params.has('nolight'),
+});
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const iconNode = (name: string) => {
@@ -85,7 +88,15 @@ const iconNode = (name: string) => {
 
 if (!glass.refraction) {
   const support = $('#support');
-  support.querySelector('span')!.textContent = 'Frosted here: open in Chrome or Edge to see it bend';
+  // every iPhone browser is WebKit: Chrome there frosts like Safari. The lens still bends what is
+  // under it (its mirror), the other panes frost
+  const iphone =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  support.querySelector('span')!.textContent = params.has('frosted')
+    ? 'Frosted here: open in Chrome or Edge to see it bend'
+    : iphone
+      ? 'On iPhone the lens bends, the rest frosts'
+      : 'The lens bends here: Chrome or Edge bend it all';
   support.classList.add('dg--dark');
 }
 
