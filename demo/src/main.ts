@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter';
 import 'deep-glass/style.css';
 import './style.css';
-import { toast, deepGlass } from 'deep-glass';
+import { toast, deepGlass, type GlassQuality } from 'deep-glass';
 import { hydrateIcons, icon } from './icons';
 
 hydrateIcons();
@@ -151,6 +151,42 @@ for (const input of document.querySelectorAll<HTMLInputElement>('input[data-var]
     if (!tuning) tuning = window.setTimeout(retune, Math.max(0, 100 - (performance.now() - tuned)));
   });
 }
+
+// ---------- quality: auto, or a level picked by hand (remembered) ----------
+
+const QUALITY_NAMES = ['Ultra', 'High', 'Medium', 'Low'];
+const qualityControl = $('#quality');
+const qualityNote = $('#quality-note');
+const showQuality = () => {
+  qualityNote.textContent =
+    glass.qualityMode === 'auto'
+      ? `Adapts to this device: ${QUALITY_NAMES[glass.quality]} right now.`
+      : ['Every effect: refraction, color fringes, light on the nearest panes.', 'No color fringes.', 'The light on one pane at a time.', 'Small panes stay frosted.'][glass.quality];
+};
+const pickQuality = (value: string) => {
+  glass.setQuality(value as GlassQuality);
+  for (const b of qualityControl.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.value === value));
+  showQuality();
+};
+let savedQuality = 'auto';
+try {
+  savedQuality = localStorage.getItem('dg-quality') ?? 'auto';
+} catch {
+  // no storage: auto
+}
+if (savedQuality !== 'auto') pickQuality(savedQuality);
+showQuality();
+qualityControl.addEventListener('dg:change', (e) => {
+  const value = (e as CustomEvent<{ value: string }>).detail.value;
+  pickQuality(value);
+  try {
+    localStorage.setItem('dg-quality', value);
+  } catch {
+    // remembered for this visit only
+  }
+});
+// in auto, the level moves with the device: the note follows it
+new MutationObserver(showQuality).observe(document.documentElement, { attributes: true, attributeFilter: ['data-dg-quality'] });
 
 // ---------- the lens: drag it over anything ----------
 

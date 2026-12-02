@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Quality by hand**: `quality: 'auto' | 'ultra' | 'high' | 'medium' | 'low'` (or 0 to 3) and `glass.setQuality()`. Auto adapts to the device as before; a level holds. `glass.qualityMode` tells which. The site has a switch for it in Optics, remembered between visits.
 - **The rim turns the view over**: near the edge, a thick rounded pane shows what lies just inside it upside down, a mirrored copy of the text above its bottom edge, and shapes curl round its corners. `--dg-fold` (default `1`, up to `1.5`) sets how far it reaches; `0` brings back the old rim that never turns over. Thumbs and drops keep `0`: they magnify what is under them, without doubled tracks.
 - A held slider thumb keeps its lens at every quality step, and its lens is made as the pointer comes near, so the first press shows it at once.
 - **Dropdowns**: a `dg-menu` with the `popover` attribute drops down from the button that points to it (`popovertarget`). It grows out of its button, stays inside the screen, and has keyboard support, checkable items, shortcuts, labels and a danger style.

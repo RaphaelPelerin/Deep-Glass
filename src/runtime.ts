@@ -309,6 +309,24 @@ function setQuality(level: number) {
 
 export const qualityLevel = (): number => quality;
 
+/**
+ * 'auto': the level follows how the device keeps up (from where it is now); a number from 0 (every
+ * effect) to 3 (the lightest): that level, and it holds
+ */
+export function setQualityMode(mode: 'auto' | number): void {
+  if (mode === 'auto') {
+    options.adaptive = true;
+    sampled = sampledTime = slow = good = 0;
+    trying = false;
+    return;
+  }
+  options.adaptive = false;
+  const level = Math.max(0, Math.min(3, Math.round(Number(mode) || 0)));
+  if (level !== quality) setQuality(level);
+}
+
+export const qualityMode = (): 'auto' | number => (options.adaptive ? 'auto' : quality);
+
 /** where the light of a pane is, and where it goes: it has inertia, it never jumps */
 interface Light {
   /** direction of the rim light */

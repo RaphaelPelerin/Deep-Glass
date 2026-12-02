@@ -575,6 +575,41 @@ a {
   margin-top: 30px;
 }
 
+.knob-note {
+  margin: -8px 0 0 136px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.knob .quality {
+  justify-self: start;
+  font-size: 13px;
+}
+
+.knob .quality > button {
+  min-width: 0;
+}
+
+/* a phone: the switch takes its own line under its name, its buttons share it */
+@media (max-width: 560px) {
+  .knob:has(.quality) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .knob .quality {
+    justify-self: stretch;
+    display: flex;
+    font-size: 12px;
+  }
+  .knob .quality > button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+  .knob-note {
+    margin-left: 0;
+  }
+}
+
 .knob {
   display: grid;
   grid-template-columns: 120px 1fr;
