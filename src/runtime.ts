@@ -37,7 +37,7 @@ const controls: [string, Setup][] = [];
 const roots = new Set<ParentNode>();
 let options: RuntimeOptions = { refraction: true, light: true, adaptive: true };
 let refract = false;
-/** the backdrop can't be bent here: panes with `data-dg-mirror` bend copies of what is under them */
+/** the backdrop can't be bent here: panes with `data-dg-mirror` bend the text under them */
 let mirroring = false;
 let started = false;
 
@@ -107,6 +107,14 @@ function updatePane(pane: Pane) {
   // held: it is one pane, for a moment, and it is the whole point of holding it
   const small = quality >= 3 && Math.min(w, h) <= SMALL && lens.shape.magnify <= 1;
   const strength = small ? 0 : lens.strength;
+  if (!refract && bends(el) && strength > 0 && w >= 2 && h >= 2) {
+    // the backdrop can't be bent: the text under the pane is, drawn in a canvas of its own
+    if (pane.key) release(pane.key);
+    pane.key = null;
+    pane.made = { w, h };
+    mirrorOn(el, lens.shape, lens.optics);
+    return;
+  }
   let next: { key: string; id: string } | null = null;
   if (bends(el) && strength > 0 && w >= 2 && h >= 2) {
     next = acquire(lens.shape, lens.optics, () => queue(pane));
@@ -118,10 +126,7 @@ function updatePane(pane: Pane) {
   pane.made = next ? { w, h } : undefined;
   if (pane.key) release(pane.key);
   pane.key = next?.key ?? null;
-  if (next && !refract) {
-    // the backdrop can't be bent: the copies of what is under the pane are
-    mirrorOn(el, next.id);
-  } else if (next) {
+  if (next) {
     el.style.setProperty('--dg-filter', `url(#${next.id})`);
     el.dataset.dgRefracts = '';
   } else {

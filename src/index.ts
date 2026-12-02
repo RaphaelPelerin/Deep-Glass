@@ -15,7 +15,7 @@ export interface DeepGlassOptions {
   root?: ParentNode;
   /**
    * true (default): real refraction of the backdrop where the browser can (Chromium); elsewhere
-   * (Safari, every iPhone browser, Firefox) panes with `data-dg-mirror` bend copies of what is under
+   * (Safari, every iPhone browser, Firefox) panes with `data-dg-mirror` bend the text that is under
    * them, the others frost. 'mirror': mirrors everywhere, to see what Safari gets. false: frosted
    * glass everywhere
    */

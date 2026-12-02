@@ -194,7 +194,7 @@
 }
 
 /*
- * mirrors (Safari, iPhone, Firefox): the copies of what is under the pane, bent by its lens, under
+ * mirrors (Safari, iPhone, Firefox): the text under the pane, bent by its lens in a canvas, under
  * its content. The originals behind are frosted harder, so they don't show twice
  */
 .dg-mirror {
@@ -206,9 +206,12 @@
   pointer-events: none;
 }
 
-.dg-mirror__bent {
+.dg-mirror__canvas {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 :where(.dg[data-dg-mirrors]) {
