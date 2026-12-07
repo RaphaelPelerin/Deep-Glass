@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Faster in Chrome, the same look.** Each lens costs fewer GPU passes per frame (about 20% fewer on the site), and lens maps are encoded in memory, so a page whose GPU is busy (a shader compiling) no longer freezes while glass appears.
 - **Mirrors: refraction on iPhone, Safari and Firefox.** These browsers can't bend the backdrop, so glass there only frosted it. Now every pane redraws what lies under it and bends it with its lens in WebGL, sharp on a phone's screen. `deepGlass({ mirror: 'selector' })` names what lies under the glass for every pane, `data-dg-mirror="selector"` for one.
   - **What is redrawn**: text (each word in its font, color and opacity), pictures (`canvas`, `img`, `video`) and the other panes behind, with their tint, shape and labels, in the order the page paints them.
   - **How it looks**: frosted, saturated and tinted the way Chromium does the backdrop, with color fringes on clear glass.

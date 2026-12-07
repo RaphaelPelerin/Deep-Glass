@@ -86,7 +86,9 @@ function makeMap(key: string, shape: LensShape, ready: () => void) {
   const canvas = document.createElement('canvas');
   canvas.width = m.width;
   canvas.height = m.height;
-  canvas.getContext('2d')!.putImageData(new ImageData(m.data, m.width, m.height), 0, 0);
+  // in memory, not on the GPU: encoding a GPU canvas reads it back, and waits for the GPU, which
+  // can be busy for seconds (a big shader being compiled by another script on the page)
+  canvas.getContext('2d', { willReadFrequently: true })!.putImageData(new ImageData(m.data, m.width, m.height), 0, 0);
   const done = (url: string) => {
     maps.set(key, { url, scale: m.scale, uses: 0 });
     pending.delete(key);
@@ -143,6 +145,9 @@ const CHANNELS = [
   '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
 ];
 
+/** the map as it is where it's there (alpha 1), a still gray where it's missing (alpha 0) */
+const STILL = '1 0 0 -0.5 0.5  0 1 0 -0.5 0.5  0 0 1 0 0  0 0 0 0 1';
+
 /** saturation then brightness, as one color matrix */
 function tone(s: number, b: number): string {
   const rows = [
@@ -171,12 +176,13 @@ function build(id: string, shape: LensShape, map: Map_, optics: Optics): SVGFilt
     make('feGaussianBlur', { in: src, stdDeviation: optics.blur, edgeMode: 'duplicate', result: 'frost' }, f);
     src = 'frost';
   }
-  // the map sits on a still gray: if Chrome ever draws the lens without its image (it does while
-  // its own tab previews are shown), every pixel would read 0, the largest offset there is, and the
-  // whole backdrop would jump with a band along the top. On gray it just doesn't bend for a moment
-  make('feFlood', { 'flood-color': 'rgb(128,128,128)', x: 0, y: 0, width: w, height: h, result: 'still' }, f);
+  // if Chrome ever draws the lens without its image (it does while its own tab previews are shown),
+  // every pixel would read 0, the largest offset there is, and the whole backdrop would jump with a
+  // band along the top. The map is opaque: where it is missing (alpha 0) this matrix makes it a
+  // still gray, and the lens just doesn't bend for a moment. A color matrix costs nothing (Chrome
+  // applies it as it reads the map), where a gray layer under the map cost two passes per frame
   make('feImage', { href: map.url, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }, f);
-  make('feComposite', { in: 'map', in2: 'still', operator: 'over', result: 'lens' }, f);
+  make('feColorMatrix', { in: 'map', type: 'matrix', values: STILL, result: 'lens' }, f);
   const shift = (scale: number, result: string) =>
     make('feDisplacementMap', { in: src, in2: 'lens', scale, xChannelSelector: 'R', yChannelSelector: 'G', result }, f);
   // red bends a little less than green, blue a little more: fringes where the rim is steep. They
