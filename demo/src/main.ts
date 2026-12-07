@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter';
 import 'deep-glass/style.css';
 import './style.css';
-import { toast, deepGlass, type GlassQuality } from 'deep-glass';
+import { toast, deepGlass, canRefract, type GlassQuality } from 'deep-glass';
 import { createDeepSky, presets, type PresetName } from 'deep-sky-background';
 import { hydrateIcons, icon } from './icons';
 
@@ -31,6 +31,15 @@ const SKIES: Record<string, PresetName> = {
   synthwave: 'synthwave',
   cosmos: 'cosmos',
 };
+// ?mirror shows what Safari, an iPhone and Firefox get; ?frosted, glass that never bends
+const params = new URLSearchParams(location.search);
+const refraction = params.has('frosted') ? false : params.has('mirror') ? ('mirror' as const) : true;
+// where the backdrop can't be bent, the glass redraws it: the sky (from its snapshot, a copy the page
+// can read), the wallpaper's words, the text of the page, and the other panes (drawn by deep-glass)
+const mirroring = refraction === 'mirror' || (refraction && !canRefract());
+const MIRROR =
+  '.wp-sky [data-deep-sky-snapshot], .wp-words, .wp-type, .hero h1, .hero .lead, .eyebrow, .section h2, .section h3, .section p, .section li, .section pre, footer p, footer a';
+
 let skyPreset: PresetName = SKIES[document.body.dataset.wallpaper!] ?? 'sunset';
 const skyOptions = () => ({
   preset: skyPreset,
@@ -39,6 +48,7 @@ const skyOptions = () => ({
 const sky = createDeepSky(document.querySelector<HTMLElement>('.wp-sky')!, {
   ...skyOptions(),
   fixed: false,
+  snapshot: mirroring,
   // clicks on the glass are for the glass
   clickIgnore: '.dg, a, button, input, textarea, select, label, summary, [role="slider"]',
 });
@@ -70,10 +80,9 @@ systemDark.addEventListener('change', (e) => {
   applyTheme();
 });
 
-// ?mirror shows what Safari, an iPhone and Firefox get; ?frosted, glass that never bends
-const params = new URLSearchParams(location.search);
 const glass = deepGlass({
-  refraction: params.has('frosted') ? false : params.has('mirror') ? 'mirror' : true,
+  refraction,
+  mirror: MIRROR,
   light: !params.has('nolight'),
 });
 
@@ -88,15 +97,11 @@ const iconNode = (name: string) => {
 
 if (!glass.refraction) {
   const support = $('#support');
-  // every iPhone browser is WebKit: Chrome there frosts like Safari. The lens still bends what is
-  // under it (its mirror), the other panes frost
-  const iphone =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // every iPhone browser is WebKit: Chrome there can't bend the backdrop either. The glass redraws
+  // what is under it and bends that (mirrors)
   support.querySelector('span')!.textContent = params.has('frosted')
     ? 'Frosted here: open in Chrome or Edge to see it bend'
-    : iphone
-      ? 'On iPhone the lens bends, the rest frosts'
-      : 'The lens bends here: Chrome or Edge bend it all';
+    : 'Glass redrawn here: Chrome or Edge bend the real backdrop';
   support.classList.add('dg--dark');
 }
 

@@ -194,8 +194,9 @@
 }
 
 /*
- * mirrors (Safari, iPhone, Firefox): the text under the pane, bent by its lens in a canvas, under
- * its content. The originals behind are frosted harder, so they don't show twice
+ * mirrors (Safari, iPhone, Firefox): what is under the pane, redrawn and bent by its lens in a
+ * canvas, under its content. The canvas covers the pane's tint and bevel: it holds the tint, and the
+ * bevel is drawn again over it. The originals behind are frosted harder, so they don't show twice
  */
 .dg-mirror {
   position: absolute;
@@ -212,6 +213,14 @@
   left: 0;
   width: 100%;
   height: 100%;
+}
+
+.dg-mirror::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--dg-bevel, none);
 }
 
 :where(.dg[data-dg-mirrors]) {

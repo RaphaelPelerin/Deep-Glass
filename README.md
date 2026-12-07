@@ -193,6 +193,7 @@ After changing them from JavaScript, call `refresh()`.
 const glass = deepGlass({
   root: document,   // where to look for glass; elements added later are picked up
   refraction: true, // false: frosted glass everywhere; 'mirror': what Safari and iPhone get
+  mirror: '',       // where the backdrop can't be bent: what every pane redraws and bends (see Mirrors)
   light: true,      // highlights face the pointer
   adaptive: true,   // lighter effects when the page drops under 45 frames a second
   quality: 'auto',  // or 'ultra', 'high', 'medium', 'low': a level that holds
@@ -220,14 +221,28 @@ Real refraction of the backdrop needs SVG filters in `backdrop-filter`, which on
 
 ### Mirrors: refraction on iPhone, Safari and Firefox
 
-These browsers can't bend what is behind an element. Name the text that lies under a pane with `data-dg-mirror`, and there the pane draws that text into a canvas of its own, lined up with the original, and bends it with its lens in WebGL, at the screen's full resolution: the text under it really bends, its edge shows it upside down, and the rest of the backdrop stays frosted.
+These browsers can't bend what is behind an element. Tell deep-glass what lies under your glass, and there every pane redraws it itself, lined up with the original, and bends it with its lens in WebGL, at the screen's full resolution: the text under it really bends, its edge shows it upside down, and it is frosted, saturated and tinted the way Chromium does the backdrop.
+
+```js
+deepGlass({ mirror: 'main h1, main p, main li, .wallpaper canvas' });
+```
 
 ```html
-<h1 class="title">Glass that bends light.</h1>
+<!-- or one pane, with its own list -->
 <div class="dg lens" data-dg-mirror=".title, .wallpaper-words">…</div>
 ```
 
-The text follows the pane while it moves, scrolls, swells, stretches or turns, and fades with its original. Mirrors draw text only, each word in its font, color and opacity: not backgrounds, images or shadows. Its place and look are read when the pane gets its lens, again after a theme change, a resize or a web font, so text that changes on its own (a counter) shows the old words until then. Chromium bends the backdrop itself and ignores the attribute. Keep mirrors for a few panes (a lens, a hero card): each has its own canvas. `deepGlass({ refraction: 'mirror' })` shows in Chrome what Safari gets.
+What a pane redraws:
+
+- **Text** the selector names, each word in its font, color and opacity.
+- **Pictures** it names: `canvas`, `img` and `video` (same origin). A picture under everything else, such as a wallpaper, goes to the GPU once per frame of its own and every pane shares it.
+- **The other panes** behind it, with their tint, shape and labels, in the order the page paints them. Fixed bars cover the page, and a fixed wallpaper lies under it.
+
+Everything follows the pane while it moves, scrolls, swells, stretches or turns, and fades with its original. Places and looks are read when the pane gets its lens, again after a theme change, a resize, a web font, or when the page adds or removes something the selector names. Text that changes on its own (a counter) shows the old words until then. Backgrounds of plain elements, borders and shadows aren't drawn: a pane over a photo needs the photo named.
+
+A pane that is nearly opaque, or that sits inside another pane, keeps its frost. Chromium bends the real backdrop and ignores all this. `deepGlass({ refraction: 'mirror' })` shows in Chrome what Safari gets.
+
+A sky made with [deep-sky](https://github.com/RaphaelPelerin/deep-sky) can be mirrored too: its own canvases can't be read in every browser, so create it with `snapshot: true` and name `[data-deep-sky-snapshot]`, the small copy of each frame it keeps for the page.
 
 Glass inside glass doesn't refract the page (a browser rule for nested backdrop filters): that's what `dg-tile` is for inside cards. The drops of segmented controls and tab bars do bend what is under them: the labels.
 
@@ -240,6 +255,8 @@ Glass is drawn by the GPU on every frame where it or what's behind it moves, so 
 - **Light only where you are.** The pointer lights at most four panes, the nearest, and turns the rim of two. The glare is drawn once, then only moved and faded by the GPU, and the bevel's shadows never change. Every box is read before anything is written.
 - **Lighter where it has to be.** When the page stays under 45 frames a second while the light moves, effects go one step at a time: color fringes, then the light of the neighbors, then the refraction of small panes. They come back when there is room again. `quality` picks it by hand: `'auto'` (default) adapts, `'ultra'`, `'high'`, `'medium'` or `'low'` (or `0` to `3`) holds that level. `glass.setQuality()` changes it later, `glass.quality` tells the level in use and `glass.qualityMode` the mode.
 - **Nothing for what you can't see.** A pane gets its lens only when it comes within a screen of the viewport: a long page starts with the few lenses at the top. Resting switch and slider thumbs are opaque, so they get no lens until you hold them, and hidden drops aren't drawn. Maps are encoded off the main thread, and new lenses are built a few per frame.
+
+- **Mirrors redraw only what moved.** One WebGL context draws every pane. What lies under a pane is drawn in three layers (fixed under the page, the page, fixed over it), each anchored where its content stays and a little larger than the pane: scrolling or dragging a pane only moves the layers, and a layer is drawn again when the pane leaves it or something in it moves. A moving picture (a sky) is redrawn about 22 times a second under clear glass, 8 under frosted glass. On the demo page in Chrome with `?mirror`, the mirrors cost about 60 ms of script a second at rest over a live sky, and 90 while scrolling.
 
 On the demo page, 28 refracting panes scroll at about 80% of the frame rate of the same page with no glass at all.
 

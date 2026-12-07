@@ -15,11 +15,18 @@ export interface DeepGlassOptions {
   root?: ParentNode;
   /**
    * true (default): real refraction of the backdrop where the browser can (Chromium); elsewhere
-   * (Safari, every iPhone browser, Firefox) panes with `data-dg-mirror` bend the text that is under
-   * them, the others frost. 'mirror': mirrors everywhere, to see what Safari gets. false: frosted
-   * glass everywhere
+   * (Safari, every iPhone browser, Firefox) mirrored panes bend what is under them (see `mirror`),
+   * the others frost. 'mirror': mirrors everywhere, to see what Safari gets. false: frosted glass
+   * everywhere
    */
   refraction?: boolean | 'mirror';
+  /**
+   * Where the backdrop can't be bent, what every pane redraws and bends instead: a selector of the
+   * text and pictures (canvas, img, video) that lie behind the glass, e.g. a background canvas and
+   * the page's headings. A pane's own `data-dg-mirror` names its own. Off by default: only panes
+   * with `data-dg-mirror` bend
+   */
+  mirror?: string;
   /** highlights face the pointer and glare follows it (default true) */
   light?: boolean;
   /** lighter effects when the page drops under 45 frames a second, back when it can (default true) */
@@ -64,6 +71,7 @@ export function deepGlass(options: DeepGlassOptions = {}): DeepGlassInstance {
     refraction: options.refraction ?? true,
     light: options.light ?? true,
     adaptive: options.adaptive ?? true,
+    mirror: options.mirror ?? '',
   });
   if (options.quality !== undefined) setQualityMode(levelOf(options.quality));
   return {

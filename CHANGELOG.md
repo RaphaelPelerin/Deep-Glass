@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- **Mirrors: refraction on iPhone, Safari and Firefox.** These browsers can't bend the backdrop, so glass there only frosted it. A pane with `data-dg-mirror="selector"` now draws the text the selector names into a canvas and bends it with its lens in WebGL, sharp on a phone's screen: the text under it bends, its edge turns it over, the rest stays frosted. The text follows the pane while it moves, swells, stretches or turns. `refraction: 'mirror'` shows it in Chrome.
-- The site: its lens bends the title on iPhone, and the note no longer sends iPhone users to Chrome (Chrome there is WebKit too).
+- **Mirrors: refraction on iPhone, Safari and Firefox.** These browsers can't bend the backdrop, so glass there only frosted it. Now every pane redraws what lies under it and bends it with its lens in WebGL, sharp on a phone's screen. `deepGlass({ mirror: 'selector' })` names what lies under the glass for every pane, `data-dg-mirror="selector"` for one.
+  - **What is redrawn**: text (each word in its font, color and opacity), pictures (`canvas`, `img`, `video`) and the other panes behind, with their tint, shape and labels, in the order the page paints them.
+  - **How it looks**: frosted, saturated and tinted the way Chromium does the backdrop, with color fringes on clear glass.
+  - **Motion**: it follows the pane while it moves, scrolls, swells, stretches or turns.
+  - `refraction: 'mirror'` shows it in Chrome.
+- **Light on the main thread.** One WebGL context draws every pane. What lies under a pane is drawn in three layers (fixed under the page, the page, fixed over it), each anchored where its content stays, so scrolling or dragging only moves them. A picture under everything (a sky) is sent to the GPU once per frame of its own and shared by every pane.
+- Mirrors see what the page adds later (a picture that shows up after load) and stack by `z-index`: a fixed wallpaper lies under the page, a fixed header over it.
+- The site: on iPhone every pane bends the sky, the text and the panes behind it, and the note no longer sends iPhone users to Chrome (Chrome there is WebKit too). The sky comes from deep-sky's new `snapshot` option, so the site needs deep-sky 0.5.0.
 
 ## 0.3.0 (2026-12-02)
 

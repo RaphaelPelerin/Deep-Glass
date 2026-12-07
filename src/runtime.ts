@@ -1,5 +1,5 @@
 import { acquire, release, repaint } from './filters';
-import { mirrorOff, mirrorOn, mirrorsOff } from './mirror';
+import { mirrorAll, mirrorOff, mirrorOn, mirrorsOff } from './mirror';
 import { canRefract, prefersReducedMotion } from './support';
 
 /** the glass material: these refract (or frost) what is behind them */
@@ -27,6 +27,8 @@ export interface RuntimeOptions {
   refraction: boolean | 'mirror';
   light: boolean;
   adaptive: boolean;
+  /** what every pane mirrors where the backdrop can't be bent ('' : only panes with data-dg-mirror) */
+  mirror?: string;
 }
 
 const panes = new Map<HTMLElement, Pane>();
@@ -37,12 +39,18 @@ const controls: [string, Setup][] = [];
 const roots = new Set<ParentNode>();
 let options: RuntimeOptions = { refraction: true, light: true, adaptive: true };
 let refract = false;
-/** the backdrop can't be bent here: panes with `data-dg-mirror` bend the text under them */
+/** the backdrop can't be bent here: mirrored panes bend what is under them, redrawn */
 let mirroring = false;
 let started = false;
 
-/** this pane bends something: its backdrop, or its mirror */
-const bends = (el: HTMLElement) => refract || (mirroring && el.hasAttribute('data-dg-mirror'));
+/**
+ * This pane bends something: its backdrop, or its mirror. Every pane mirrors with the `mirror`
+ * option, except glass inside glass (its backdrop is the glass around it, which nothing redraws)
+ */
+const bends = (el: HTMLElement) =>
+  refract ||
+  (mirroring &&
+    (el.hasAttribute('data-dg-mirror') || (!!options.mirror && !el.parentElement?.closest(GLASS))));
 
 // ---------- refraction ----------
 
@@ -93,7 +101,8 @@ function lensOf(el: HTMLElement, w: number, h: number, cs: CSSStyleDeclaration, 
  */
 export function prepare(el: HTMLElement, over: { magnify?: number; strength?: number }): void {
   const pane = panes.get(el);
-  if (!pane || !bends(el) || pane.w < 2 || pane.h < 2) return;
+  // a mirror makes its lens on the spot: nothing to make ahead
+  if (!pane || !refract || pane.w < 2 || pane.h < 2) return;
   const { shape, optics, strength } = lensOf(el, pane.w, pane.h, getComputedStyle(el), over);
   if (strength > 0) acquire(shape, optics, () => {});
 }
@@ -763,6 +772,7 @@ export function start(root: ParentNode, opts: RuntimeOptions): void {
   options = opts;
   refract = opts.refraction === true && canRefract();
   mirroring = opts.refraction !== false && !refract;
+  mirrorAll(opts.mirror ?? '');
   document.documentElement.toggleAttribute('data-dg-refraction', refract);
   if (!started) {
     started = true;
