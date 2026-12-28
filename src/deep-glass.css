@@ -6,24 +6,49 @@
  * Every `--dg-*` value can be set on any element, or globally on :root.
  */
 
-:root {
-  /* the tone of the glass: clear by default, see "dark glass" below */
-  --dg-text: #fff;
-  --dg-tint: rgb(255 255 255 / 0.06);
-  --dg-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.42), 0 3px 10px -4px rgb(0 0 0 / 0.22);
-  --dg-saturation: 1.7;
-  --dg-brightness: 1.05;
-  --dg-tone-frosted: rgb(255 255 255 / 0.1);
-  --dg-tone-strong: rgb(255 255 255 / 0.14);
-  --dg-tone-tile: rgb(255 255 255 / 0.07);
-  --dg-tone-track: rgb(120 120 128 / 0.34);
-  --dg-tone-rail: rgb(255 255 255 / 0.22);
-  --dg-tone-line: rgb(255 255 255 / 0.2);
+/*
+ * ---------- the tone of the glass ----------
+ * Clear, bright glass with dark ink, for the page or a part of it. The backdrop shows through, alive
+ * and softly out of focus; it bends near the edge only, where a hairline of light runs, strong on two
+ * opposite corners. data-dg-theme="light" brings it back inside a dark part; .dg--light for one pane.
+ */
+
+:root,
+[data-dg-theme='light'],
+.dg--light {
+  --dg-dark: 0;
+  --dg-text: #14131c;
+  --dg-tint: rgb(255 255 255 / 0.34);
+  --dg-veil: rgb(255 255 255 / 0.42);
+  --dg-shadow: 0 0 0 0.5px rgb(20 20 50 / 0.05), 0 2px 6px rgb(20 20 50 / 0.06), 0 12px 32px -4px rgb(20 20 50 / 0.16);
+  --dg-saturation: 1.55;
+  --dg-brightness: 1.06;
+  --dg-whites: 1;
+  --dg-blacks: 0.07;
+  --dg-danger: #b00a2e;
+  --dg-tone-bar: rgb(255 255 255 / 0.46);
+  --dg-tone-frosted: rgb(255 255 255 / 0.62);
+  --dg-tone-strong: rgb(40 40 70 / 0.09);
+  --dg-tone-tile: rgb(255 255 255 / 0.3);
+  --dg-tone-track: rgb(110 110 130 / 0.24);
+  --dg-tone-rail: rgb(110 110 130 / 0.24);
+  --dg-tone-line: rgb(20 20 40 / 0.1);
   --dg-tone-rim: 1;
   --dg-tone-glare: 1;
-  --dg-tone-scrim: rgb(0 0 0 / 0.28);
-  --dg-accent: #0a84ff;
-  --dg-on: #34c759;
+  --dg-tone-scrim: rgb(20 20 40 / 0.16);
+  --dg-tone-success: 8 104 48;
+  --dg-tone-warning: 134 74 0;
+  --dg-tone-danger: 180 10 50;
+}
+
+[data-dg-theme='light'],
+.dg--light {
+  color-scheme: light;
+}
+
+:root {
+  --dg-accent: #0a6cff;
+  --dg-on: #30c454;
   /* springs: a bouncy one for touch, a gentle one for layout */
   --dg-spring: linear(0, 0.066, 0.23, 0.445, 0.669, 0.873, 1.037, 1.151, 1.214, 1.234, 1.219, 1.18, 1.13, 1.078, 1.03, 0.992, 0.965, 0.95, 0.945, 0.949, 0.958, 0.969, 0.982, 0.993, 1.002, 1.008, 1.012, 1.013, 1.012, 1.01, 1.007, 1.004, 1.002, 1, 0.998, 0.997, 0.997, 0.997, 0.998, 0.998, 1);
   --dg-spring-time: 1.1s;
@@ -36,94 +61,91 @@
    */
   --dg-refraction: 1; /* how strongly the rim bends, 0 = flat glass */
   --dg-ior: 1.5; /* index of refraction */
-  --dg-fold: 1; /* near the edge the rim turns the view over: a mirrored copy, 0 = never */
-  --dg-dispersion: 0.5; /* color fringes along the rim, 0–1 */
+  --dg-fold: 0.7; /* near the edge the rim turns the view over: a mirrored copy, 0 = never */
+  --dg-dispersion: 0.35; /* color fringes along the rim, 0–1 */
   --dg-frost: 0; /* extra frosting for every pane, px */
 
-  /* light: where it comes from (the pointer when there is one), and the strength of the glare */
-  --dg-angle: 143deg;
+  --dg-relief: 0.5; /* how much light the edge gathers, 0–1 */
+
+  /* the strength of the light that follows the pointer */
   --dg-glare: 0.9;
 }
 
 /*
  * ---------- dark glass ----------
- * Smoked glass: a darker tint, a dimmer backdrop, softer highlights, deeper shadows.
+ * Smoked glass with white text: bright backdrops are toned down behind it, dark ones are not.
  * data-dg-theme="dark" on any element (the <html> for the whole page), "auto" to follow the
- * system, "light" to bring the clear tone back inside a dark part; .dg--dark for a single pane.
+ * system; .dg--dark for a single pane.
  */
 
 [data-dg-theme='dark'],
 .dg--dark {
-  --dg-text: #f3f5ff;
-  --dg-tint: rgb(14 16 26 / 0.38);
-  --dg-shadow: 0 20px 48px -16px rgb(0 0 0 / 0.62), 0 4px 12px -4px rgb(0 0 0 / 0.36);
-  --dg-saturation: 1.45;
-  --dg-brightness: 0.84;
-  --dg-tone-frosted: rgb(14 16 26 / 0.52);
-  --dg-tone-strong: rgb(255 255 255 / 0.12);
-  --dg-tone-tile: rgb(255 255 255 / 0.05);
-  --dg-tone-track: rgb(255 255 255 / 0.16);
-  --dg-tone-rail: rgb(255 255 255 / 0.14);
+  --dg-dark: 1;
+  --dg-text: #fff;
+  --dg-tint: rgb(28 28 40 / 0.34);
+  --dg-veil: rgb(34 34 46 / 0.48);
+  --dg-shadow: 0 2px 6px rgb(0 0 0 / 0.14), 0 14px 36px -4px rgb(0 0 0 / 0.34);
+  --dg-saturation: 1.5;
+  --dg-brightness: 1.05;
+  --dg-whites: 0.72;
+  --dg-blacks: 0.115;
+  --dg-danger: #ffb4b4;
+  --dg-tone-bar: rgb(24 24 36 / 0.5);
+  --dg-tone-frosted: rgb(34 34 46 / 0.66);
+  --dg-tone-strong: rgb(255 255 255 / 0.16);
+  --dg-tone-tile: rgb(255 255 255 / 0.08);
+  --dg-tone-track: rgb(170 170 190 / 0.3);
+  --dg-tone-rail: rgb(170 170 190 / 0.3);
   --dg-tone-line: rgb(255 255 255 / 0.12);
-  --dg-tone-rim: 0.6;
+  --dg-tone-rim: 1;
   --dg-tone-glare: 0.7;
-  --dg-tone-scrim: rgb(0 0 0 / 0.5);
+  --dg-tone-scrim: rgb(0 0 0 / 0.4);
+  --dg-tone-success: 74 222 128;
+  --dg-tone-warning: 251 191 36;
+  --dg-tone-danger: 251 113 133;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-dg-theme='auto'] {
-    --dg-text: #f3f5ff;
-    --dg-tint: rgb(14 16 26 / 0.38);
-    --dg-shadow: 0 20px 48px -16px rgb(0 0 0 / 0.62), 0 4px 12px -4px rgb(0 0 0 / 0.36);
-    --dg-saturation: 1.45;
-    --dg-brightness: 0.84;
-    --dg-tone-frosted: rgb(14 16 26 / 0.52);
-    --dg-tone-strong: rgb(255 255 255 / 0.12);
-    --dg-tone-tile: rgb(255 255 255 / 0.05);
-    --dg-tone-track: rgb(255 255 255 / 0.16);
-    --dg-tone-rail: rgb(255 255 255 / 0.14);
+    --dg-dark: 1;
+    --dg-text: #fff;
+    --dg-tint: rgb(28 28 40 / 0.34);
+    --dg-veil: rgb(34 34 46 / 0.48);
+    --dg-shadow: 0 2px 6px rgb(0 0 0 / 0.14), 0 14px 36px -4px rgb(0 0 0 / 0.34);
+    --dg-saturation: 1.5;
+    --dg-brightness: 1.05;
+    --dg-whites: 0.72;
+    --dg-blacks: 0.115;
+    --dg-danger: #ffb4b4;
+    --dg-tone-bar: rgb(24 24 36 / 0.5);
+    --dg-tone-frosted: rgb(34 34 46 / 0.66);
+    --dg-tone-strong: rgb(255 255 255 / 0.16);
+    --dg-tone-tile: rgb(255 255 255 / 0.08);
+    --dg-tone-track: rgb(170 170 190 / 0.3);
+    --dg-tone-rail: rgb(170 170 190 / 0.3);
     --dg-tone-line: rgb(255 255 255 / 0.12);
-    --dg-tone-rim: 0.6;
+    --dg-tone-rim: 1;
     --dg-tone-glare: 0.7;
-    --dg-tone-scrim: rgb(0 0 0 / 0.5);
+    --dg-tone-scrim: rgb(0 0 0 / 0.4);
+    --dg-tone-success: 74 222 128;
+    --dg-tone-warning: 251 191 36;
+    --dg-tone-danger: 251 113 133;
     color-scheme: dark;
   }
-}
-
-[data-dg-theme='light'] {
-  --dg-text: #fff;
-  --dg-tint: rgb(255 255 255 / 0.06);
-  --dg-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.42), 0 3px 10px -4px rgb(0 0 0 / 0.22);
-  --dg-saturation: 1.7;
-  --dg-brightness: 1.05;
-  --dg-tone-frosted: rgb(255 255 255 / 0.1);
-  --dg-tone-strong: rgb(255 255 255 / 0.14);
-  --dg-tone-tile: rgb(255 255 255 / 0.07);
-  --dg-tone-track: rgb(120 120 128 / 0.34);
-  --dg-tone-rail: rgb(255 255 255 / 0.22);
-  --dg-tone-line: rgb(255 255 255 / 0.2);
-  --dg-tone-rim: 1;
-  --dg-tone-glare: 1;
-  --dg-tone-scrim: rgb(0 0 0 / 0.28);
-  color-scheme: light;
 }
 
 /* ---------- the material ---------- */
 
 :where(.dg) {
-  --dg-bezel: 24; /* width of the curved rim, px */
-  --dg-blur: 1.5; /* frosting, px */
+  --dg-bezel: 14; /* width of the curved rim, px */
+  --dg-polish: 7; /* width of the edge that gathers light, px */
+  --dg-blur: 2.4; /* frosting, px */
   --dg-magnify: 1; /* a loupe, for thumbs */
+  --dg-smooth: 0; /* 1: four readings of the backdrop per pixel, for clear glass that magnifies */
   --dg-filter: initial; /* its own lens, set by the script: never the one of the glass it is in */
-  /* the rim: a hairline, the lit edge, the light bouncing off the far edge, a glow inside. Lit from
-     the top left, whatever the pointer does: these shadows are the costly part to paint */
-  --dg-bevel:
-    inset 0 0 0 1px rgb(255 255 255 / calc(0.1 * var(--dg-tone-rim))),
-    inset 0.96px 1.28px 1px -0.4px rgb(255 255 255 / calc(0.62 * var(--dg-tone-rim))),
-    inset -0.84px -1.12px 1.5px -0.6px rgb(255 255 255 / calc(0.3 * var(--dg-tone-rim))),
-    inset 3px 4px 12px -6px rgb(255 255 255 / calc(0.22 * var(--dg-tone-rim))),
-    inset 0 0 calc(var(--dg-bezel) * 0.8px) rgb(255 255 255 / calc(0.06 * var(--dg-tone-rim)));
+  /* a plain hairline, until the script draws the light on the edge */
+  --dg-bevel: inset 0 0 0 0.5px rgb(255 255 255 / calc(0.4 * var(--dg-tone-rim)));
 
   position: relative;
   isolation: isolate;
@@ -139,27 +161,24 @@
   box-shadow: var(--dg-bevel), var(--dg-shadow);
 }
 
-/* the specular rim: brightest where the edge faces the light */
-:where(.dg)::before {
+/* where the backdrop doesn't bend, nothing else says glass: it is milkier, and reads over anything */
+:where(.dg:not([data-dg-refracts], [data-dg-mirrors])) {
+  background-image: linear-gradient(var(--dg-veil), var(--dg-veil));
+}
+
+:where(.dg[data-dg-lit]) {
+  --dg-bevel: 0 0 transparent;
+}
+
+/* the rim: a picture of the light on the edge, made once per shape by the script (see rim.ts) */
+:where(.dg, .dg-avatar)::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: inherit;
-  padding: 1.2px;
-  background: linear-gradient(
-      var(--dg-angle),
-      rgb(255 255 255 / calc(0.9 * var(--dg-tone-rim))),
-      rgb(255 255 255 / calc(0.22 * var(--dg-tone-rim))) 22%,
-      rgb(255 255 255 / 0) 42%,
-      rgb(255 255 255 / 0) 62%,
-      rgb(255 255 255 / calc(0.28 * var(--dg-tone-rim))) 84%,
-      rgb(255 255 255 / calc(0.55 * var(--dg-tone-rim)))
-    )
-    border-box;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  border: 0 solid transparent;
+  border-image: var(--dg-rim, none);
+  opacity: var(--dg-tone-rim);
   pointer-events: none;
 }
 
@@ -181,8 +200,8 @@
   height: 280px;
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / calc(0.2 * var(--dg-glare) * var(--dg-tone-glare))),
-    rgb(255 255 255 / calc(0.06 * var(--dg-glare) * var(--dg-tone-glare))) 45%,
+    rgb(255 255 255 / calc(0.22 * var(--dg-glare) * var(--dg-tone-glare))),
+    rgb(255 255 255 / calc(0.07 * var(--dg-glare) * var(--dg-tone-glare))) 45%,
     transparent 70%
   );
   opacity: 0;
@@ -230,21 +249,30 @@
     saturate(var(--dg-saturation)) brightness(var(--dg-brightness));
 }
 
+/* bars, menus: things pass under them */
+:where(.dg-toolbar, .dg-tabbar, .dg-menu, .dg-toast) {
+  --dg-tint: var(--dg-tone-bar);
+}
+
 /* tints */
 :where(.dg--clear) {
   --dg-tint: rgb(255 255 255 / 0.01);
+  --dg-veil: transparent;
   --dg-blur: 0;
+  --dg-whites: 1;
+  --dg-blacks: 0;
 }
 :where(.dg--frosted) {
   --dg-blur: 8;
   --dg-tint: var(--dg-tone-frosted);
+  --dg-veil: transparent;
 }
-:where(.dg--light) {
-  --dg-tint: rgb(255 255 255 / 0.4);
-  --dg-text: #111;
-}
-:where(.dg--tinted) {
-  --dg-tint: color-mix(in oklab, var(--dg-accent) 62%, transparent);
+/* colored glass */
+.dg--tinted,
+.dg-chip:is([aria-pressed='true'], [aria-selected='true']) {
+  --dg-tint: color-mix(in srgb, color-mix(in srgb, var(--dg-accent) 90%, black) 93%, transparent);
+  --dg-veil: transparent;
+  --dg-text: #fff;
 }
 
 :where(.dg):focus-visible {
@@ -284,8 +312,7 @@
 /* ---------- buttons ---------- */
 
 .dg-button {
-  --dg-bezel: 14;
-  --dg-blur: 1;
+  --dg-bezel: 16;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -301,7 +328,6 @@
   line-height: 1;
   color: var(--dg-text);
   text-decoration: none;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
   cursor: pointer;
 }
 
@@ -328,18 +354,14 @@
   width: 100%;
 }
 
-/* opaque: the main action, like a white pill */
+/* opaque: the main action */
 .dg-button--solid {
   --dg-refraction: 0;
-  --dg-text: #0b0b10;
-  background: #fff;
-  text-shadow: none;
+  --dg-text: #fff;
+  --dg-shadow: 0 2px 6px rgb(0 40 140 / 0.14), 0 10px 26px -6px color-mix(in srgb, var(--dg-accent) 50%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--dg-accent) 94%, black), color-mix(in srgb, var(--dg-accent) 88%, black));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow:
-    inset 0 -2px 4px rgb(0 0 0 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    var(--dg-shadow);
 }
 
 .dg-button:disabled,
@@ -349,8 +371,7 @@
 }
 
 .dg-icon {
-  --dg-bezel: 14;
-  --dg-blur: 1;
+  --dg-bezel: 16;
   display: inline-grid;
   place-items: center;
   width: 46px;
@@ -365,8 +386,8 @@
 }
 
 .dg-chip {
-  --dg-bezel: 10;
-  --dg-blur: 1;
+  --dg-bezel: 12;
+  --dg-blur: 2;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -381,26 +402,21 @@
   cursor: pointer;
 }
 
-.dg-chip[aria-pressed='true'],
-.dg-chip[aria-selected='true'] {
-  --dg-tint: color-mix(in oklab, var(--dg-accent) 60%, transparent);
-}
-
 /* ---------- surfaces ---------- */
 
 .dg-card {
-  --dg-bezel: 34;
-  --dg-blur: 7;
+  --dg-bezel: 30;
+  --dg-blur: 5;
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 28px;
-  border-radius: 36px;
+  border-radius: 40px;
 }
 
 /*
- * Etched glass inside a pane: nested backdrop filters only see their parent's content, so tiles
- * don't refract (no glass on glass). Same rim and light, lighter tint.
+ * Parts of a pane: the same glass a little lighter, with no edge of their own. Nested backdrop filters
+ * only see their parent's content, so tiles don't refract (no glass on glass).
  */
 .dg-tile {
   position: relative;
@@ -412,31 +428,8 @@
   padding: 18px 12px;
   border-radius: 24px;
   color: var(--dg-text);
-  background: linear-gradient(var(--dg-tone-tile), color-mix(in oklab, var(--dg-tone-tile) 60%, transparent));
-  box-shadow:
-    inset 0.6px 0.8px 1px -0.5px rgb(255 255 255 / calc(0.4 * var(--dg-tone-rim))),
-    0 8px 20px -12px rgb(0 0 0 / 0.35);
+  background: var(--dg-tone-tile);
   text-decoration: none;
-}
-
-/* a thin rim, on the edge only: tiles don't follow the pointer, a card stays calm */
-.dg-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    143deg,
-    rgb(255 255 255 / calc(0.5 * var(--dg-tone-rim))),
-    rgb(255 255 255 / calc(0.12 * var(--dg-tone-rim))) 40%,
-    rgb(255 255 255 / calc(0.08 * var(--dg-tone-rim))) 65%,
-    rgb(255 255 255 / calc(0.28 * var(--dg-tone-rim)))
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 a.dg-tile,
@@ -455,18 +448,17 @@ button.dg-tile {
 
 .dg-label {
   font-size: 13px;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 .dg-avatar {
+  --dg-polish: 5;
+  position: relative;
   display: grid;
   place-items: center;
   padding: 6px;
   border-radius: 50%;
-  background: linear-gradient(143deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.3));
-  box-shadow:
-    0 10px 30px -10px rgb(0 0 0 / 0.4),
-    inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  box-shadow: 0 6px 18px -4px rgb(20 20 50 / 0.3);
 }
 
 .dg-avatar > * {
@@ -480,8 +472,7 @@ button.dg-tile {
 /* ---------- text fields ---------- */
 
 .dg-field {
-  --dg-bezel: 14;
-  --dg-blur: 2;
+  --dg-bezel: 16;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -515,7 +506,7 @@ button.dg-tile {
 .dg-field input::placeholder,
 .dg-field textarea::placeholder {
   color: inherit;
-  opacity: 0.6;
+  opacity: 0.76;
 }
 
 .dg-field:focus-within {
@@ -556,11 +547,19 @@ button.dg-tile {
 /* ---------- droplet: the selection of segmented controls, tab bars, toolbars and menus ---------- */
 
 .dg-droplet {
-  --dg-bezel: 10;
+  /* at rest a plain spot, that bends nothing: no echo of the label under it */
+  --dg-refraction: 0;
+  --dg-polish: 4;
+  --dg-bezel: 9;
   --dg-blur: 0;
-  --dg-dispersion: 0.8;
+  --dg-saturation: 1;
+  --dg-brightness: 1;
+  --dg-whites: 1;
+  --dg-blacks: 0;
+  --dg-relief: 0;
   --dg-tint: var(--dg-tone-strong);
-  --dg-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.4);
+  --dg-veil: transparent;
+  --dg-shadow: 0 1px 4px rgb(20 20 50 / 0.07);
   position: absolute;
   top: 0;
   left: 0;
@@ -593,17 +592,21 @@ button.dg-tile {
 .dg-droplet[data-lifted] {
   /* the magnified middle does the work; a narrow rim, or what passes under the round ends
      gets drawn out into rays */
-  --dg-magnify: 1.25;
+  --dg-refraction: inherit;
+  --dg-smooth: 1;
+  --dg-polish: 6;
   --dg-bezel: 7;
-  --dg-dispersion: 0.5;
-  --dg-tint: rgb(255 255 255 / 0.03);
-  --dg-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.5);
+  --dg-magnify: 1.12;
+  --dg-dispersion: 0.7;
+  --dg-tint: rgb(255 255 255 / 0.08);
+  --dg-shadow: 0 2px 5px rgb(20 20 50 / 0.1), 0 10px 26px -4px rgb(20 20 50 / 0.26);
 }
 
 /* ---------- segmented control ---------- */
 
 .dg-segmented {
-  --dg-bezel: 16;
+  --dg-bezel: 14;
+  --dg-blur: 3;
   display: inline-flex;
   padding: 4px;
   border-radius: 999px;
@@ -623,14 +626,8 @@ button.dg-tile {
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  opacity: 0.72;
   cursor: pointer;
-  transition: opacity 0.3s;
   -webkit-tap-highlight-color: transparent;
-}
-
-.dg-segmented > [role='radio'][aria-checked='true'] {
-  opacity: 1;
 }
 
 .dg-segmented > [role='radio']:focus-visible {
@@ -641,7 +638,9 @@ button.dg-tile {
 /* ---------- tab bar ---------- */
 
 .dg-tabbar {
-  --dg-bezel: 22;
+  /* the page scrolls under it */
+  --dg-bezel: 18;
+  --dg-blur: 6;
   display: inline-flex;
   padding: 5px;
   border-radius: 999px;
@@ -666,11 +665,8 @@ button.dg-tile {
   font: inherit;
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.75;
   cursor: pointer;
-  transition:
-    opacity 0.3s,
-    color 0.3s;
+  transition: color 0.3s;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -680,7 +676,6 @@ button.dg-tile {
 }
 
 .dg-tabbar > [role='tab'][aria-selected='true'] {
-  opacity: 1;
   color: var(--dg-tab-active, var(--dg-text));
 }
 
@@ -693,6 +688,7 @@ button.dg-tile {
 
 .dg-toolbar {
   --dg-bezel: 18;
+  --dg-blur: 6;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -734,8 +730,8 @@ button.dg-tile {
 /* ---------- menu ---------- */
 
 .dg-menu {
-  --dg-bezel: 26;
-  --dg-blur: 4;
+  --dg-bezel: 22;
+  --dg-blur: 7;
   display: flex;
   flex-direction: column;
   min-width: 220px;
@@ -776,7 +772,6 @@ button.dg-tile {
 
 .dg-menu .dg-droplet {
   border-radius: 20px;
-  --dg-tint: color-mix(in oklab, var(--dg-tone-strong) 85%, transparent);
 }
 
 .dg-menu :is([role^='menuitem'], [role='option'], button, a):focus {
@@ -789,7 +784,7 @@ button.dg-tile {
 }
 
 .dg-menu [data-danger] {
-  color: var(--dg-danger, #ffb4b4);
+  color: var(--dg-danger);
 }
 
 .dg-menu kbd {
@@ -797,14 +792,14 @@ button.dg-tile {
   padding-left: 20px;
   font: inherit;
   font-size: 13px;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .dg-menu__label {
   padding: 10px 14px 4px;
   font-size: 12px;
   font-weight: 600;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 
 /* checked, selected */
@@ -882,8 +877,9 @@ button.dg-tile {
 }
 
 .dg-menu[popover] {
-  /* it lies over anything: frosted and smoked enough to read */
-  --dg-blur: 9;
+  /* it lies over anything: frosted enough to read */
+  --dg-blur: 11;
+  --dg-tint: var(--dg-menu-tint, var(--dg-tone-frosted));
   position: fixed;
   inset: auto;
   box-sizing: border-box;
@@ -898,10 +894,6 @@ button.dg-tile {
     scale 0.4s var(--dg-ease),
     overlay 0.4s allow-discrete,
     display 0.4s allow-discrete;
-}
-
-.dg-menu[popover]:not(.dg--light) > .dg-surface {
-  --dg-tint: var(--dg-menu-tint, rgb(18 22 44 / 0.42));
 }
 
 .dg-menu[popover]:not(:popover-open) {
@@ -934,7 +926,6 @@ button.dg-tile {
 
 .dg-select {
   --dg-bezel: 16;
-  --dg-blur: 3;
   display: inline-flex;
   min-width: 180px;
   border-radius: 999px;
@@ -996,11 +987,6 @@ button.dg-tile {
   cursor: default;
 }
 
-/* pressed in place (toolbars, menus): it sinks a little and brightens */
-:is(.dg-toolbar, .dg-menu) .dg-droplet[data-pressed] {
-  --dg-tint: color-mix(in oklab, var(--dg-tone-strong), white 12%);
-}
-
 /* ---------- switch ---------- */
 
 .dg-switch {
@@ -1038,7 +1024,6 @@ button.dg-tile {
   height: var(--dg-track-h);
   border-radius: 999px;
   background: var(--dg-tone-track);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.2);
   transition: background-color 0.3s;
 }
 
@@ -1055,10 +1040,16 @@ button.dg-tile {
   --dg-pos: 0;
   /* opaque at rest: no lens until it is held */
   --dg-refraction: 0;
+  --dg-polish: 6;
   --dg-bezel: 9;
   --dg-blur: 0;
   --dg-dispersion: 0.9;
-  --dg-shadow: 0 3px 8px -2px rgb(0 0 0 / 0.3);
+  --dg-saturation: 1;
+  --dg-brightness: 1;
+  --dg-whites: 1;
+  --dg-blacks: 0;
+  --dg-veil: transparent;
+  --dg-shadow: 0 0.5px 1px rgb(0 0 0 / 0.12), 0 3px 10px rgb(0 0 0 / 0.16);
   position: absolute;
   top: 2px;
   left: calc(2px + var(--dg-pos) * (100% - 4px - var(--dg-thumb-w)));
@@ -1088,8 +1079,10 @@ button.dg-tile {
   --dg-magnify: 1.25;
   -webkit-backdrop-filter: blur(10px) saturate(var(--dg-saturation));
   backdrop-filter: var(--dg-filter, blur(10px) saturate(var(--dg-saturation)));
-  --dg-shadow: 0 6px 14px -4px rgb(0 0 0 / 0.35);
-  background-color: rgb(255 255 255 / 0.02);
+  --dg-smooth: 1;
+  --dg-bezel: 11;
+  --dg-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 20px -2px rgb(0 0 0 / 0.24);
+  background-color: rgb(255 255 255 / 0.12);
   transform: scale(1.18, 1.36);
   transition:
     left var(--dg-ease-time) var(--dg-ease),
@@ -1135,7 +1128,6 @@ button.dg-tile {
   height: 6px;
   border-radius: 99px;
   background: var(--dg-tone-rail);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
   overflow: hidden;
 }
 
@@ -1149,10 +1141,16 @@ button.dg-tile {
 .dg-slider__thumb {
   /* opaque at rest: no lens until it is held */
   --dg-refraction: 0;
+  --dg-polish: 6;
   --dg-bezel: 9;
   --dg-blur: 0;
   --dg-dispersion: 0.9;
-  --dg-shadow: 0 3px 8px -2px rgb(0 0 0 / 0.32);
+  --dg-saturation: 1;
+  --dg-brightness: 1;
+  --dg-whites: 1;
+  --dg-blacks: 0;
+  --dg-veil: transparent;
+  --dg-shadow: 0 0.5px 1px rgb(0 0 0 / 0.12), 0 3px 10px rgb(0 0 0 / 0.16);
   position: absolute;
   top: 50%;
   left: calc(var(--dg-value) * (100% - var(--dg-thumb-w)));
@@ -1174,7 +1172,10 @@ button.dg-tile {
   --dg-magnify: 1.5;
   -webkit-backdrop-filter: blur(2px) saturate(var(--dg-saturation));
   backdrop-filter: var(--dg-filter, blur(2px) saturate(var(--dg-saturation)));
-  background-color: rgb(255 255 255 / 0.05);
+  --dg-smooth: 1;
+  --dg-bezel: 11;
+  --dg-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 20px -2px rgb(0 0 0 / 0.24);
+  background-color: rgb(255 255 255 / 0.12);
   transform: scale(1.45, 1.6);
   transition:
     transform 0.25s ease-out,
@@ -1235,7 +1236,7 @@ button.dg-tile {
 
 .dg-toast {
   --dg-bezel: 16;
-  --dg-blur: 3;
+  --dg-blur: 6;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1275,7 +1276,8 @@ button.dg-tile {
 
 dialog.dg-sheet {
   --dg-bezel: 32;
-  --dg-blur: 5;
+  --dg-blur: 11;
+  --dg-tint: var(--dg-tone-frosted);
   width: min(440px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   margin: auto;
@@ -1323,7 +1325,7 @@ dialog.dg-sheet::backdrop {
 /* ---------- table ---------- */
 
 .dg-table {
-  --dg-bezel: 26;
+  --dg-bezel: 24;
   --dg-blur: 7;
   --dg-cell: 14px 18px;
   display: block;
@@ -1336,7 +1338,7 @@ dialog.dg-sheet::backdrop {
   overflow: auto hidden;
   border-radius: inherit;
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+  scrollbar-color: color-mix(in srgb, currentColor 35%, transparent) transparent;
 }
 
 /* a height, and the rows scroll under the header */
@@ -1349,8 +1351,8 @@ dialog.dg-sheet::backdrop {
 .dg-table__scroll > .dg-droplet {
   /* under the text, and no lens: a plain highlight, as wide as the table */
   --dg-refraction: 0;
-  --dg-tint: rgb(255 255 255 / 0.1);
-  --dg-shadow: none;
+  --dg-tint: color-mix(in srgb, currentColor 6%, transparent);
+  --dg-shadow: 0 0 transparent;
   z-index: 0;
   border-radius: 0;
 }
@@ -1399,15 +1401,15 @@ dialog.dg-sheet::backdrop {
 }
 
 .dg-table tr[data-selected] > * {
-  background-color: rgb(255 255 255 / 0.15);
+  background-color: color-mix(in srgb, var(--dg-accent) 16%, transparent);
 }
 
 .dg-table tr[data-selected] > :first-child {
-  box-shadow: inset 3px 0 var(--dg-table-mark, #fff);
+  box-shadow: inset 3px 0 var(--dg-table-mark, var(--dg-accent));
 }
 
 .dg-table tr[data-selected] > :first-child:dir(rtl) {
-  box-shadow: inset -3px 0 var(--dg-table-mark, #fff);
+  box-shadow: inset -3px 0 var(--dg-table-mark, var(--dg-accent));
 }
 
 .dg-table__sort {
@@ -1431,7 +1433,7 @@ dialog.dg-sheet::backdrop {
 }
 
 .dg-table__sort:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .dg-table :is(button, input):focus-visible {
@@ -1621,7 +1623,7 @@ dialog.dg-sheet::backdrop {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.1);
+  background: color-mix(in srgb, currentColor 8%, transparent);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -1634,7 +1636,7 @@ dialog.dg-sheet::backdrop {
 }
 
 :is(.dg-table__turn, .dg-table__action):hover:enabled {
-  background: rgb(255 255 255 / 0.22);
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
 .dg-table__turn:disabled {
@@ -1671,9 +1673,10 @@ dialog.dg-sheet::backdrop {
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border: 1.5px solid color-mix(in srgb, currentColor 50%, transparent);
+  color: inherit;
   border-radius: 7px;
-  background: rgb(255 255 255 / 0.08);
+  background: color-mix(in srgb, currentColor 5%, transparent);
   vertical-align: middle;
   cursor: pointer;
   transition:
@@ -1719,13 +1722,13 @@ dialog.dg-sheet::backdrop {
 
 /* a status */
 .dg-badge {
-  --dg-badge: 255 255 255;
+  --dg-badge: 128 128 140;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 4px 11px;
   border-radius: 999px;
-  background: rgb(var(--dg-badge) / 0.18);
+  background: rgb(var(--dg-badge) / 0.16);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
@@ -1741,13 +1744,13 @@ dialog.dg-sheet::backdrop {
 }
 
 .dg-badge--success {
-  --dg-badge: 74 222 128;
+  --dg-badge: var(--dg-tone-success);
 }
 .dg-badge--warning {
-  --dg-badge: 251 191 36;
+  --dg-badge: var(--dg-tone-warning);
 }
 .dg-badge--danger {
-  --dg-badge: 251 113 133;
+  --dg-badge: var(--dg-tone-danger);
 }
 
 /* it stays a pill in a column too narrow for it */
@@ -1800,8 +1803,8 @@ dialog.dg-sheet::backdrop {
     border-bottom: 1px solid var(--dg-tone-line);
   }
   .dg-table--stack tr[data-selected] {
-    background-color: rgb(255 255 255 / 0.15);
-    box-shadow: inset 3px 0 var(--dg-table-mark, #fff);
+    background-color: color-mix(in srgb, var(--dg-accent) 16%, transparent);
+    box-shadow: inset 3px 0 var(--dg-table-mark, var(--dg-accent));
   }
   .dg-table--stack tr[data-selected] > :is(*, :first-child, :first-child:dir(rtl)) {
     background: none;
@@ -1852,10 +1855,31 @@ dialog.dg-sheet::backdrop {
 /* ---------- preferences ---------- */
 
 @media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-dg-theme='light'],
+  .dg--light {
+    --dg-tint: rgb(248 248 251 / 0.94);
+    --dg-tone-bar: rgb(248 248 251 / 0.94);
+    --dg-tone-frosted: rgb(248 248 251 / 0.94);
+  }
+  [data-dg-theme='dark'],
+  .dg--dark {
+    --dg-tint: rgb(28 30 40 / 0.94);
+    --dg-tone-bar: rgb(28 30 40 / 0.94);
+    --dg-tone-frosted: rgb(28 30 40 / 0.94);
+  }
   :where(.dg) {
-    --dg-tint: rgb(28 30 40 / 0.88);
+    --dg-veil: transparent;
     -webkit-backdrop-filter: blur(30px);
     backdrop-filter: blur(30px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  [data-dg-theme='auto'] {
+    --dg-tint: rgb(28 30 40 / 0.94);
+    --dg-tone-bar: rgb(28 30 40 / 0.94);
+    --dg-tone-frosted: rgb(28 30 40 / 0.94);
   }
 }
 

@@ -15,10 +15,18 @@
     />
   </head>
   <body data-wallpaper="sunset" data-sky="on">
+    <script>
+      // the first wallpaper, before the first paint (main.ts has the last word)
+      if (navigator.userAgentData && matchMedia('(pointer: fine) and (min-width: 900px)').matches) {
+        document.body.dataset.wallpaper = 'lake';
+        document.body.dataset.sky = 'off';
+      }
+    </script>
     <!-- what the glass bends: fixed behind the page -->
     <div class="wallpaper" aria-hidden="true">
       <!-- deep-sky, the sister library: a living sky, one preset per wallpaper -->
       <div class="wp wp-sky"></div>
+      <div class="wp wp-lake"></div>
       <div class="wp wp-words">
         <span class="wp-word">deep</span>
         <span class="wp-word">glass</span>
@@ -316,7 +324,7 @@
             <label class="knob"><span>Frost</span><div class="dg-slider"><input type="range" min="0" max="10" step="0.5" value="0" data-var="--dg-frost" /></div></label>
             <div class="knob"><span id="quality-label">Quality</span><div class="dg dg-segmented quality" role="radiogroup" aria-labelledby="quality-label" id="quality"><button role="radio" aria-checked="true" type="button" data-value="auto">Auto</button><button role="radio" aria-checked="false" type="button" data-value="ultra">Ultra</button><button role="radio" aria-checked="false" type="button" data-value="high">High</button><button role="radio" aria-checked="false" type="button" data-value="medium">Medium</button><button role="radio" aria-checked="false" type="button" data-value="low">Low</button></div></div>
             <p class="knob-note" id="quality-note"></p>
-            <label class="knob"><span>Saturation</span><div class="dg-slider"><input type="range" min="1" max="2.5" step="0.05" value="1.7" data-var="--dg-saturation" /></div></label>
+            <label class="knob"><span>Saturation</span><div class="dg-slider"><input type="range" min="1" max="2.5" step="0.05" value="1.15" data-var="--dg-saturation" /></div></label>
           </div>
         </div>
         <div class="dg showcase" id="showcase">
@@ -367,7 +375,8 @@ deepGlass();</code></pre>
 
     <!-- wallpapers: the tab bar of the page -->
     <nav class="dg dg-tabbar dock" role="tablist" aria-label="Wallpaper" id="wallpapers">
-      <button role="tab" aria-selected="true" data-value="sunset" type="button"><i data-icon="sun"></i>Sunset</button>
+      <button role="tab" aria-selected="true" data-value="lake" type="button"><i data-icon="horizon"></i>Lake</button>
+      <button role="tab" aria-selected="false" data-value="sunset" type="button"><i data-icon="sun"></i>Sunset</button>
       <button role="tab" aria-selected="false" data-value="mango" type="button"><i data-icon="horizon"></i>Mango</button>
       <button role="tab" aria-selected="false" data-value="lagoon" type="button"><i data-icon="wave"></i>Lagoon</button>
       <button role="tab" aria-selected="false" data-value="synthwave" type="button"><i data-icon="grid"></i>Synthwave</button>

@@ -13,6 +13,8 @@
  * round the corners: `fold` brings that in, 0 keeps the view from ever turning over.
  */
 
+import { at, edge, relief } from './rim';
+
 export interface LensShape {
   /** size, CSS px */
   width: number;
@@ -29,6 +31,10 @@ export interface LensShape {
   magnify: number;
   /** the rim turns the view over near the edge: a mirrored copy of what is inside, 0–1.5 */
   fold?: number;
+  /** width of the polished edge, px: the light it gathers stops there */
+  polish?: number;
+  /** four maps instead of one, each rounded a quarter of a step apart: 10 bits out of 8 */
+  fine?: boolean;
 }
 
 export interface LensMap {
@@ -106,7 +112,7 @@ export function rimProfile(lens: Pick<LensShape, 'bezel' | 'thickness' | 'ior' |
 }
 
 /** the displacement map of a lens, `resolution` map pixels per CSS px */
-export function lensMap(shape: LensShape, resolution = 1): LensMap {
+export function lensMap(shape: LensShape, resolution = 1, rounding = 0.5): LensMap {
   const width = Math.max(1, Math.round(shape.width * resolution));
   const height = Math.max(1, Math.round(shape.height * resolution));
   const hw = shape.width / 2;
@@ -177,10 +183,36 @@ export function lensMap(shape: LensShape, resolution = 1): LensMap {
   const scale = max > 0 ? max * 2.02 : 1;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let k = 0; k < ox.length; k++) {
-    data[k * 4] = Math.round(255 * (0.5 + ox[k] / scale));
-    data[k * 4 + 1] = Math.round(255 * (0.5 + oy[k] / scale));
+    data[k * 4] = Math.floor(255 * (0.5 + ox[k] / scale) + rounding);
+    data[k * 4 + 1] = Math.floor(255 * (0.5 + oy[k] / scale) + rounding);
     data[k * 4 + 2] = 128;
     data[k * 4 + 3] = 255;
   }
   return { width, height, data, scale };
+}
+
+/** The light of a lens, same size as its map: how much each point brightens what is behind it (over 128). */
+export function lightMap(shape: LensShape, resolution: number, light: number): { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> } {
+  const width = Math.max(1, Math.round(shape.width * resolution));
+  const height = Math.max(1, Math.round(shape.height * resolution));
+  const hw = shape.width / 2;
+  const hh = shape.height / 2;
+  const radius = Math.max(0, Math.min(shape.radius, hw, hh));
+  const bevel = Math.max(1, Math.min(shape.polish ?? shape.bezel, hw, hh));
+  const lx = Math.cos(light);
+  const ly = Math.sin(light);
+  const reach = Math.abs(lx) + Math.abs(ly);
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let j = 0, o = 0; j < height; j++) {
+    const y = ((j + 0.5) / height - 0.5) * shape.height;
+    for (let i = 0; i < width; i++, o += 4) {
+      const x = ((i + 0.5) / width - 0.5) * shape.width;
+      edge(x, y, hw, hh, radius);
+      const d = Math.max(0, -at.d);
+      const p = ((x / hw) * lx + (y / hh) * ly) / reach;
+      data[o] = data[o + 1] = data[o + 2] = 128 + 127 * (d < bevel * 1.6 ? relief(d, at.x * lx + at.y * ly, p, bevel) : 0);
+      data[o + 3] = 255;
+    }
+  }
+  return { width, height, data };
 }

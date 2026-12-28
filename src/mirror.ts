@@ -402,7 +402,7 @@ void main() { v = vec2(pos.x * 0.5 + 0.5, 0.5 - pos.y * 0.5); gl_Position = vec4
 /**
  * As the filters do it: frosting (a small blur), then the displacement of feDisplacementMap (what
  * shows at p is what lies at p + scale × (map − ½)), red, green and blue a little apart on clear
- * glass, then saturation and brightness, then the pane's tint over it all.
+ * glass, then saturation, brightness and the tone curve, then the pane's tint over it all.
  *
  * What lies under the pane comes in layers, from the back: a picture (a sky, shared by every pane and
  * sent to the GPU once per frame of its own), what stays fixed below the page, the page, what stays
@@ -412,7 +412,7 @@ const FRAGMENT = `precision highp float;
 uniform sampler2D layer0; uniform sampler2D layer1; uniform sampler2D layer2; uniform sampler2D back;
 uniform sampler2D map;
 uniform vec2 size; uniform float scale; uniform float spread; uniform vec2 blur;
-uniform mat3 tone; uniform vec4 tint;
+uniform mat3 tone; uniform vec3 curve; uniform vec4 tint;
 uniform mat3 to0; uniform mat3 to1; uniform mat3 to2; uniform mat3 toBack; uniform vec4 on;
 varying vec2 v;
 vec4 layerAt(sampler2D t, mat3 m, float a, vec2 p) {
@@ -446,6 +446,12 @@ void main() {
     c = vec4(r.r, c.g, b.b, max(max(r.a, c.a), b.a));
   }
   c.rgb = clamp(tone * c.rgb, 0.0, c.a);
+  // the curve of the filters: white held down to curve.x, its colors brought back, black up to curve.y
+  if (curve.x < 1.0 && c.a > 0.0) {
+    vec3 x = curve.x * (1.0 - exp(-c.rgb / (c.a * curve.x))) * c.a;
+    c.rgb = clamp(mix(vec3(dot(x, vec3(0.213, 0.715, 0.072))), x, curve.z), 0.0, c.a);
+  }
+  c.rgb = mix(c.rgb, vec3(c.a), curve.y);
   gl_FragColor = vec4(mix(c.rgb, tint.rgb * c.a, tint.a), c.a);
 }`;
 
@@ -458,7 +464,7 @@ interface Renderer {
   maps: Map<string, WebGLTexture>;
   /** the pictures at the back, and when (or which image) each was sent */
   backs: Map<CanvasImageSource, { tex: WebGLTexture; at: number; src: string }>;
-  u: Record<'size' | 'scale' | 'spread' | 'blur' | 'tone' | 'tint' | 'on', WebGLUniformLocation | null> & {
+  u: Record<'size' | 'scale' | 'spread' | 'blur' | 'tone' | 'curve' | 'tint' | 'on', WebGLUniformLocation | null> & {
     /** where the pane lies in each layer, then in the back picture */
     to: (WebGLUniformLocation | null)[];
   };
@@ -520,6 +526,7 @@ function setup(): Renderer | null {
       spread: u('spread'),
       blur: u('blur'),
       tone: u('tone'),
+      curve: u('curve'),
       tint: u('tint'),
       on: u('on'),
       to: ['to0', 'to1', 'to2', 'toBack'].map(u),
@@ -947,6 +954,7 @@ function draw(el: HTMLElement, m: Mirror, now: number) {
   gl.uniform1f(u.spread, (lens.scale / 2) * s >= 1 ? Math.min(s, MAX_FRINGE / (lens.scale / 2)) : 0);
   gl.uniform2f(u.blur, blur > 0 ? (blur * 1.2) / w : 0, (blur * 1.2) / h);
   gl.uniformMatrix3fv(u.tone, false, tone(m.optics.saturation, m.optics.brightness));
+  gl.uniform3f(u.curve, m.optics.white, m.optics.black, 1 + (1 - m.optics.white) * 2.2);
   gl.uniform4fv(u.tint, rgba(cs.backgroundColor));
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);

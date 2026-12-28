@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
   --fg: #fff;
-  --fg-2: rgb(255 255 255 / 0.8);
-  --fg-3: rgb(255 255 255 / 0.62);
+  --fg-2: #fff;
+  --fg-3: #fff;
   --font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 }
@@ -23,7 +23,7 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--fg);
-  background: #1a1e3c;
+  background: #220a42;
   font: 16px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -106,13 +106,29 @@ a {
   pointer-events: none;
 }
 
+[data-wallpaper='sunset'] .wp-words {
+  opacity: calc(1 - var(--away, 0));
+  transition: none;
+}
+
+[data-sky='on'] .wp-sky {
+  opacity: calc(1 - var(--dim, 0.12) * var(--away, 0));
+}
+
+[data-dg-theme='light'] body[data-wallpaper='lagoon'] { background: #02304e; }
+[data-dg-theme='light'] body[data-wallpaper='mango'] { background: #5a0b4a; }
+
+[data-wallpaper='type'] .wp-type {
+  opacity: calc(1 - 0.7 * var(--away, 0));
+}
+
 .wp-word {
   position: absolute;
   font-size: 31vw;
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: -0.07em;
-  color: rgb(255 255 255 / 0.13);
+  color: rgb(255 255 255 / 0.1);
   transition: color 0.7s ease;
 }
 
@@ -212,6 +228,7 @@ a {
   text-align: center;
 }
 
+
 .pill {
   cursor: default;
 }
@@ -241,25 +258,36 @@ a {
   margin-top: 8px;
 }
 
-/* a loupe to drag around: no tint, a narrow rim, a magnified middle */
+/* a loupe to drag around: clear, a thick edge, a magnified middle. Beside the title, over its last
+   letters: the title reads, and there is something to bend */
 .lens {
-  --dg-bezel: 26;
+  --dg-bezel: 30;
+  --dg-polish: 14;
   --dg-blur: 0;
-  --dg-magnify: 1.14;
-  --dg-dispersion: 0.35;
-  --dg-tint: rgb(255 255 255 / 0.015);
-  --dg-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.5);
+  --dg-fold: 0;
+  --dg-smooth: 1;
+  --dg-magnify: 1.12;
+  --dg-dispersion: 0.6;
+  --dg-veil: rgb(255 255 255 / 0.06);
+  --dg-whites: 1;
+  --dg-blacks: 0;
+  --dg-saturation: 1.05;
+  --dg-brightness: 1;
+  --dg-tint: transparent;
+  --dg-text: #fff;
+  --dg-shadow: 0 2px 8px rgb(20 20 50 / 0.1), 0 24px 54px -10px rgb(20 20 50 / 0.3);
   position: absolute;
-  top: calc(50% - 175px);
-  left: calc(50% - 150px);
+  top: calc(50% - 212px);
+  left: calc(50% - 98px);
   z-index: 5;
   display: grid;
-  place-items: end center;
-  width: 300px;
+  place-items: center end;
+  width: 390px;
   height: 170px;
-  padding-bottom: 14px;
+  padding-right: 20px;
   border-radius: 64px;
-  color: rgb(255 255 255 / 0.75);
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(20 8 60 / 0.6);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.14em;
@@ -357,7 +385,8 @@ a {
 .avatar > span {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 30% 25%, #9fb6ff, #5a62ff 45%, #2a1c7a);
+  color: #fff;
+  background: radial-gradient(circle at 30% 20%, #7f8cff, #4a48e0 42%, #22125f);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -372,7 +401,7 @@ a {
 
 .who p {
   margin: 4px 0 0;
-  color: var(--fg-2);
+  opacity: 0.86;
 }
 
 .stats {
@@ -492,7 +521,7 @@ a {
 .knob-note {
   margin: -8px 0 0 136px;
   font-size: 13px;
-  opacity: 0.75;
+  opacity: 0.96;
 }
 
 .knob .quality {
@@ -534,15 +563,17 @@ a {
 }
 
 .showcase {
-  --dg-bezel: 48;
+  --dg-bezel: 44;
+  --dg-polish: 12;
   --dg-blur: 0;
-  --dg-tint: rgb(255 255 255 / 0.03);
+  --dg-smooth: 1;
   display: flex;
   flex-direction: column;
   height: 420px;
   padding: 26px 32px;
   border-radius: 56px;
 }
+
 
 .showcase-head {
   display: flex;
@@ -553,7 +584,8 @@ a {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.4);
+  background: currentColor;
+  opacity: 0.45;
 }
 
 .showcase .big {
@@ -566,7 +598,6 @@ a {
 
 .showcase p:last-child {
   margin: 8px 0 0;
-  color: var(--fg-2);
 }
 
 /* ---------- code ---------- */
@@ -575,14 +606,13 @@ a {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 24px;
-  --dg-tint: rgb(10 12 24 / 0.3);
 }
 
 .code-card pre {
   margin: 0;
   overflow-x: auto;
   font: 14px/1.7 var(--mono);
-  color: rgb(255 255 255 / 0.9);
+  color: inherit;
 }
 
 /* ---------- footer, dock, sheet ---------- */
@@ -641,7 +671,6 @@ a {
 
 .sheet-lead {
   margin: 6px 0 22px;
-  color: var(--fg-2);
 }
 
 dialog.dg-sheet h3 {
@@ -675,10 +704,14 @@ dialog.dg-sheet h3 {
     display: none;
   }
   .lens {
-    width: 220px;
-    height: 130px;
-    left: calc(50% - 110px);
-    border-radius: 48px;
+    --dg-bezel: 18;
+    --dg-polish: 10;
+    width: 176px;
+    height: 68px;
+    top: 66px;
+    left: auto;
+    right: 10px;
+    border-radius: 34px;
   }
   .board {
     grid-template-columns: 1fr;
@@ -702,3 +735,39 @@ dialog.dg-sheet h3 {
     width: 22px;
   }
 }
+
+/* the lake: a day one with dark ink, a night one with white */
+.wp-lake canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.7s; }
+.wp-lake canvas[data-on] { opacity: 1; }
+.wp-lake { background: linear-gradient(#8fb2dc, #e6cfdc 45%, #f3dccb 72%, #b79a98); }
+[data-dg-theme='dark'] .wp-lake { background: linear-gradient(#0a1024, #16455c 72%, #0a2230); }
+[data-wallpaper='lake'] .wp-lake { opacity: 1; }
+[data-dg-theme='light'] body[data-wallpaper='lake'] { --fg: #14131c; --fg-2: #14131c; --fg-3: #14131c; background: #e6cfdc; }
+[data-dg-theme='light'] body[data-wallpaper='lake'] :is(h1, h2, .lead, .section-lead, .copy > p) { text-shadow: none; }
+/* on the vivid skies: a halo in the text's own shadow, not a veil on the page */
+body:not([data-wallpaper='lake']) :is(.lead, .copy > p, .section-lead, .facts, .hint, .eyebrow, .spot h3, .knob, .knob-note, .footer) { text-shadow: 0 0 2px rgb(20 8 60 / 0.35), 0 1px 14px rgb(20 8 60 / 0.55); }
+.lens { color: var(--fg); text-shadow: none; }
+[data-dg-theme='light'] body[data-wallpaper='lake'] :is(.lead, .copy > p, .section-lead, .facts, .hint, .eyebrow, .spot h3, .knob, .knob-note, .footer, .dg-switch, .slider-row) {
+  text-shadow: 0 0 3px rgb(255 240 238 / 0.9), 0 0 10px rgb(255 240 238 / 0.85), 0 0 22px rgb(255 240 238 / 0.7);
+}
+[data-dg-theme='light'] body[data-wallpaper='lake'] :is(.lead, .copy > p, .facts) { font-weight: 500; }
+.dg :is(p, .hint) { text-shadow: none !important; }
+/* past the hero, the morning mist rises: the shore softens under the text */
+.wp-lake::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(rgb(250 232 226 / 0), rgb(250 232 226 / 0.62) 38%, rgb(246 226 222 / 0.55));
+  opacity: var(--away, 0);
+}
+[data-dg-theme='dark'] .wp-lake::after { inset: 0; background: rgb(3 10 22 / 0.5); }
+@media (max-width: 640px) { .lens { width: 176px; left: auto; } }
+.lens > span:not(.dg-mirror, .dg-glare) { opacity: 0; }
+/* bright skies: dark ink, like on the lake */
+[data-dg-theme='light'] body:is([data-wallpaper='mango'], [data-wallpaper='lagoon']) { --fg: #14131c; --fg-2: #14131c; --fg-3: #14131c; }
+[data-dg-theme='light'] body:is([data-wallpaper='mango'], [data-wallpaper='lagoon']) :is(h1, h2) { text-shadow: none; }
+[data-dg-theme='light'] body:is([data-wallpaper='mango'], [data-wallpaper='lagoon']) :is(.lead, .copy > p, .section-lead, .facts, .hint, .eyebrow, .spot h3, .knob, .knob-note, .footer, .dg-switch) { text-shadow: 0 0 3px rgb(255 250 240 / 0.7), 0 0 12px rgb(255 250 240 / 0.6); }
+/* white text over a sky: it lowers its light a little, more past the hero */
+[data-dg-theme='dark'] [data-sky='on'] .wp-sky { opacity: calc(0.86 - var(--dim, 0.26) * var(--away, 0)); }
+[data-dg-theme='dark'] body[data-wallpaper='mango'] { --dim: 0.4; }
+[data-dg-theme='light'] body[data-wallpaper='sunset'] { --dim: 0.34; }

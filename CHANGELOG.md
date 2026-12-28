@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **New look: clear, bright glass.** The default rendering changes. The backdrop shows through, alive and softly out of focus; it bends near the edge only, where a hairline of light runs, strong on two opposite corners and almost gone between them. No thick bevel, softer shadows.
+  - **Text on clear glass is dark** (`--dg-text: #14131c`, it was white), and white on dark glass. Over a dark backdrop, use `data-dg-theme="dark"` or `dg--dark`; `--dg-text: #fff` brings white text back.
+  - Dark glass tones bright backdrops down and leaves dark ones alone, instead of dimming everything.
+  - `dg-button--solid` is the accent color with white text (it was a white pill). `--dg-accent` is `#0a6cff`, `--dg-on` `#30c454`, `--dg-fold` `0.7`, `--dg-dispersion` `0.35`.
+  - A selected item is a plain spot at rest, and a clear lens while you hold it.
+  - Held thumbs, drops and loupes are smooth: letters under them no longer come out in steps.
+  - Glass that doesn't bend is milkier (`--dg-veil`), so its text reads over anything.
+- New settings: `--dg-whites`, `--dg-blacks`, `--dg-polish`, `--dg-relief`, `--dg-smooth`, `--dg-veil`, `--dg-tone-bar`. `dg--light` is the full clear tone for one pane inside a dark part. `--dg-angle` is gone: the light on the edge is a picture now.
+- **Scrolls faster.** The light on the edge took a masked layer per pane; it is an ordinary picture now, drawn once per shape. On an Intel HD 630, the site scrolls at 59 frames a second instead of 38 to 54.
+- Fixed: `prefers-reduced-transparency` gave clear glass a dark tint in light themes, and panes with a tint of their own ignored it.
+- The site: a lake under an aurora, or at dawn, as the first wallpaper on big screens with a mouse, drawn in a worker. Phones, Safari and Firefox keep the sunset. The glass follows the wallpaper: dark ink on bright skies, dark glass on dark ones.
 - **Faster in Chrome, the same look.** Each lens costs fewer GPU passes per frame (about 20% fewer on the site), and lens maps are encoded in memory, so a page whose GPU is busy (a shader compiling) no longer freezes while glass appears.
 - **Mirrors: refraction on iPhone, Safari and Firefox.** These browsers can't bend the backdrop, so glass there only frosted it. Now every pane redraws what lies under it and bends it with its lens in WebGL, sharp on a phone's screen. `deepGlass({ mirror: 'selector' })` names what lies under the glass for every pane, `data-dg-mirror="selector"` for one.
   - **What is redrawn**: text (each word in its font, color and opacity), pictures (`canvas`, `img`, `video`) and the other panes behind, with their tint, shape and labels, in the order the page paints them.
@@ -10,7 +21,7 @@
   - `refraction: 'mirror'` shows it in Chrome.
 - **Light on the main thread.** One WebGL context draws every pane. What lies under a pane is drawn in three layers (fixed under the page, the page, fixed over it), each anchored where its content stays, so scrolling or dragging only moves them. A picture under everything (a sky) is sent to the GPU once per frame of its own and shared by every pane.
 - Mirrors see what the page adds later (a picture that shows up after load) and stack by `z-index`: a fixed wallpaper lies under the page, a fixed header over it.
-- The site: on iPhone every pane bends the sky, the text and the panes behind it, and the note no longer sends iPhone users to Chrome (Chrome there is WebKit too). The sky comes from deep-sky's new `snapshot` option, so the site needs deep-sky 0.5.0.
+- The site: on iPhone every pane bends the sky, the text and the panes behind it, and the note no longer sends iPhone users to Chrome (Chrome there is WebKit too). The sky comes from deep-sky's new `snapshot` option, so the site needs deep-sky 0.5.0 (a copy is in `demo/vendor` until it is on npm).
 
 ## 0.3.0 (2026-12-02)
 

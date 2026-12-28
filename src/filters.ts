@@ -1,4 +1,4 @@
-import { lensMap, type LensShape } from './lens';
+import { lensMap, lightMap, type LensShape } from './lens';
 
 /** what happens to the backdrop besides the bending */
 export interface Optics {
@@ -8,6 +8,14 @@ export interface Optics {
   dispersion: number;
   saturation: number;
   brightness: number;
+  /** what white becomes behind the glass, 0–1: bright backdrops are toned down, dark ones are not */
+  white: number;
+  /** what black becomes */
+  black: number;
+  /** how much the light of the bevel shows, 0–1 */
+  relief: number;
+  /** four samples per pixel instead of one: smooth edges on clear glass that magnifies */
+  smooth: boolean;
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -19,10 +27,6 @@ const NS = 'http://www.w3.org/2000/svg';
 const MAP_PX_PER_RIM = 8;
 /** and never more than this on a side */
 const MAX_MAP = 256;
-/** fringes are 3 passes instead of 1: only where they show, on clear glass (frosting hides them) */
-const FRINGES_UP_TO_BLUR = 3;
-/** the widest a color fringe gets, px */
-const MAX_FRINGE = 1.5;
 /** lenses no pane uses any more stay ready for a while (a thumb let go, a drop at rest…) */
 const SPARE = 40;
 
@@ -34,7 +38,9 @@ interface Filter {
 }
 
 interface Map_ {
-  url: string;
+  /** one, or four rounded differently (see LensShape.fine) */
+  urls: string[];
+  light: string;
   scale: number;
   uses: number;
 }
@@ -79,45 +85,41 @@ function makeMap(key: string, shape: LensShape, ready: () => void) {
   }
   const all = new Set([ready]);
   pending.set(key, all);
-  const m = lensMap(
-    shape,
-    Math.min(1, MAP_PX_PER_RIM / Math.max(1, shape.bezel), MAX_MAP / Math.max(shape.width, shape.height)),
-  );
+  const resolution = Math.min(1, MAP_PX_PER_RIM / Math.max(1, shape.bezel), MAX_MAP / Math.max(shape.width, shape.height));
+  const all4 = (shape.fine ? [0.125, 0.375, 0.625, 0.875] : [0.5]).map((r) => lensMap(shape, resolution, r));
+  Promise.all([encode(lightMap(shape, resolution, Math.atan2(-0.8, -0.6))), ...all4.map(encode)]).then(([light, ...urls]) => {
+    maps.set(key, { urls, light, scale: all4[0].scale, uses: 0 });
+    pending.delete(key);
+    for (const f of all) f();
+  });
+}
+
+/**
+ * Pixels as a data URL, encoded off the main thread and already decoded, so the first frame of a lens
+ * is never empty. Not a blob URL: Chrome loads those lazily in a filter, may drop them in a hidden tab,
+ * and doesn't always repaint the glass when they come back.
+ */
+function encode(m: { width: number; height: number; data: Uint8ClampedArray<ArrayBuffer> }): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = m.width;
   canvas.height = m.height;
-  // in memory, not on the GPU: encoding a GPU canvas reads it back, and waits for the GPU, which
-  // can be busy for seconds (a big shader being compiled by another script on the page)
   canvas.getContext('2d', { willReadFrequently: true })!.putImageData(new ImageData(m.data, m.width, m.height), 0, 0);
-  const done = (url: string) => {
-    maps.set(key, { url, scale: m.scale, uses: 0 });
-    pending.delete(key);
-    for (const f of all) f();
-  };
-  // a data URL, not a blob URL: Chrome loads blob images in a filter lazily, may drop them in a
-  // hidden tab, and doesn't always repaint the glass when they come back. A missing map shifts the
-  // whole backdrop by half the lens's strength, which shows as a band along the top. The map is
-  // decoded before it's used, so the first frame of a lens is never empty either
-  const decoded = (url: string) => {
-    if (typeof Image !== 'function') return done(url);
-    const img = new Image();
-    img.src = url;
-    (img.decode ? img.decode() : Promise.resolve()).then(
-      () => done(url),
-      () => done(url),
-    );
-  };
-  if (typeof canvas.toBlob === 'function' && typeof FileReader === 'function') {
+  // in memory, not on the GPU: encoding a GPU canvas reads it back, and waits for the GPU, which can be
+  // busy for seconds (a big shader being compiled by another script on the page)
+  return new Promise((resolve) => {
     canvas.toBlob((blob) => {
-      if (!blob) return decoded(canvas.toDataURL());
       const reader = new FileReader();
-      reader.onload = () => decoded(String(reader.result));
-      reader.onerror = () => decoded(canvas.toDataURL());
-      reader.readAsDataURL(blob);
+      reader.onload = () => {
+        const url = String(reader.result);
+        const img = new Image();
+        img.src = url;
+        img.decode().then(() => resolve(url), () => resolve(url));
+      };
+      reader.onerror = () => resolve(canvas.toDataURL());
+      if (blob) reader.readAsDataURL(blob);
+      else resolve(canvas.toDataURL());
     });
-  } else {
-    decoded(canvas.toDataURL());
-  }
+  });
 }
 
 function dropMap(key: string) {
@@ -132,21 +134,16 @@ function dropMap(key: string) {
  */
 export function repaint(): void {
   for (const f of filters.values()) {
-    const img = f.node.querySelector('feImage');
-    const url = maps.get(f.map)?.url;
-    if (img && url) img.setAttribute('href', url);
+    const map = maps.get(f.map);
+    if (!map) continue;
+    const images = f.node.querySelectorAll('feImage');
+    const hrefs = images.length > map.urls.length ? [map.light, ...map.urls] : map.urls;
+    images.forEach((n, i) => n.setAttribute('href', hrefs[i]));
   }
 }
 
-/** keeps one color channel */
-const CHANNELS = [
-  '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
-  '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
-  '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
-];
-
-/** the map as it is where it's there (alpha 1), a still gray where it's missing (alpha 0) */
-const STILL = '1 0 0 -0.5 0.5  0 1 0 -0.5 0.5  0 0 1 0 0  0 0 0 0 1';
+/** the map as it is where it's there (alpha 1), a still gray where it's missing (alpha 0), shifted */
+const still = (x = 0, y = 0) => `1 0 0 -0.5 ${(0.5 + x).toFixed(5)}  0 1 0 -0.5 ${(0.5 + y).toFixed(5)}  0 0 1 0 0  0 0 0 0 1`;
 
 /** saturation then brightness, as one color matrix */
 function tone(s: number, b: number): string {
@@ -157,6 +154,28 @@ function tone(s: number, b: number): string {
   ];
   return [...rows.map((r) => [...r.map((v) => +(v * b).toFixed(4)), 0, 0]), [0, 0, 0, 1, 0]].flat().join(' ');
 }
+
+/** a curve that leaves dark backdrops alone and brings white down to `white` */
+function curve(black: number, white: number): string {
+  // as steep as the backdrop where it is dark, then flatter and flatter
+  const held = (x: number) => (white < 1 ? white * (1 - Math.exp(-x / white)) : x);
+  return Array.from({ length: 33 }, (_, i) => (black + (1 - black) * held(i / 32)).toFixed(4)).join(' ');
+}
+
+/** four samples of each pixel, in a rotated square, px */
+const TAPS = [
+  [-0.1, -0.3],
+  [0.3, -0.1],
+  [0.1, 0.3],
+  [-0.3, 0.1],
+];
+/** what each sample gives to red, green and blue: a small spectrum, the same total for each */
+const SPECTRUM = [
+  [1, 0.536, 0.25],
+  [0.75, 0.714, 0.5],
+  [0.5, 0.714, 0.75],
+  [0.25, 0.536, 1],
+];
 
 function build(id: string, shape: LensShape, map: Map_, optics: Optics): SVGFilterElement {
   const { width: w, height: h } = shape;
@@ -171,38 +190,68 @@ function build(id: string, shape: LensShape, map: Map_, optics: Optics): SVGFilt
     // the map holds numbers, not colors: no gamma conversion
     'color-interpolation-filters': 'sRGB',
   });
+  const matrix = (i: string, values: string, result: string) => make('feColorMatrix', { in: i, type: 'matrix', values, result }, f);
+  const image = (href: string, result: string) =>
+    make('feImage', { href, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result }, f);
+  const shift = (i: string, map: string, scale: number, result: string) =>
+    make('feDisplacementMap', { in: i, in2: map, scale, xChannelSelector: 'R', yChannelSelector: 'G', result }, f);
+
   let src = 'SourceGraphic';
   if (optics.blur > 0) {
-    make('feGaussianBlur', { in: src, stdDeviation: optics.blur, edgeMode: 'duplicate', result: 'frost' }, f);
-    src = 'frost';
+    make('feGaussianBlur', { in: src, stdDeviation: optics.blur, edgeMode: 'duplicate', result: 'soft' }, f);
+    src = 'soft';
   }
   // if Chrome ever draws the lens without its image (it does while its own tab previews are shown),
   // every pixel would read 0, the largest offset there is, and the whole backdrop would jump with a
-  // band along the top. The map is opaque: where it is missing (alpha 0) this matrix makes it a
-  // still gray, and the lens just doesn't bend for a moment. A color matrix costs nothing (Chrome
-  // applies it as it reads the map), where a gray layer under the map cost two passes per frame
-  make('feImage', { href: map.url, x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' }, f);
-  make('feColorMatrix', { in: 'map', type: 'matrix', values: STILL, result: 'lens' }, f);
-  const shift = (scale: number, result: string) =>
-    make('feDisplacementMap', { in: src, in2: 'lens', scale, xChannelSelector: 'R', yChannelSelector: 'G', result }, f);
-  // red bends a little less than green, blue a little more: fringes where the rim is steep. They
-  // cost 3 passes instead of 1, so only where they show: wider than a pixel, on clear glass
-  const spread = Math.min(1, optics.dispersion) * 0.14;
-  if ((map.scale / 2) * spread >= 1 && optics.blur < FRINGES_UP_TO_BLUR) {
-    // and never more than a fine line: a loupe moves its backdrop a lot, and wide fringes would
-    // split what it magnifies into three colored copies
-    const s = Math.min(spread, MAX_FRINGE / (map.scale / 2));
-    [1 - s, 1, 1 + s].forEach((k, i) => {
-      shift(map.scale * k, `bent${i}`);
-      make('feColorMatrix', { in: `bent${i}`, type: 'matrix', values: CHANNELS[i], result: `ch${i}` }, f);
+  // band along the top. The maps are opaque: where one is missing (alpha 0) `still` makes it a still
+  // gray, and the lens just doesn't bend for a moment. A color matrix costs nothing (Chrome applies it
+  // as it reads the map), where a gray layer under the map cost two passes per frame
+  if (optics.relief > 0) image(map.light, 'light');
+  map.urls.forEach((url, i) => image(url, `map${i}`));
+  let gain = 1;
+  if (optics.smooth) {
+    // the browser reads the backdrop at whole pixels: letters that are bent or magnified come out in
+    // steps. Four readings a fraction of a pixel apart, averaged, make them smooth; each bends a
+    // little more than the last and leans from red to blue, which is where the fringes come from
+    const spread = Math.min(1, optics.dispersion) * 0.09;
+    const s = Math.min(spread, 1.6 / (map.scale / 2));
+    gain = s ? 1.6 : 1;
+    TAPS.forEach(([x, y], i) => {
+      matrix(`map${i % map.urls.length}`, still(x / map.scale, y / map.scale), `at${i}`);
+      shift(src, `at${i}`, map.scale * (1 + s * ((i * 2) / 3 - 1)), `tap${i}`);
+      const [r, g, b] = s ? SPECTRUM[i] : [1, 1, 1];
+      matrix(`tap${i}`, `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 ${(1 / (i + 1)).toFixed(5)} 0`, `part${i}`);
     });
-    make('feBlend', { in: 'ch0', in2: 'ch1', mode: 'screen', result: 'ch01' }, f);
-    make('feBlend', { in: 'ch01', in2: 'ch2', mode: 'screen', result: 'bent' }, f);
+    // opacities of 1, 1/2, 1/3, 1/4: laid over each other, the four count the same, in one pass
+    const merge = make('feMerge', { result: 'bent' }, f);
+    TAPS.forEach((_, i) => make('feMergeNode', { in: `part${i}` }, merge));
   } else {
-    shift(map.scale, 'bent');
+    matrix('map0', still(), 'lens');
+    shift(src, 'lens', map.scale, 'bent');
   }
-  if (optics.saturation !== 1 || optics.brightness !== 1) {
-    make('feColorMatrix', { in: 'bent', type: 'matrix', values: tone(optics.saturation, optics.brightness) }, f);
+  const toned = (i: string, gain: number): string => {
+    // all free: the browser folds colors into the next pass
+    if (optics.saturation !== 1 || optics.brightness * gain !== 1) {
+      matrix(i, tone(optics.saturation, optics.brightness * gain), 'toned');
+      i = 'toned';
+    }
+    if (optics.white < 1 || optics.black > 0) {
+      const table = curve(optics.black, optics.white);
+      const t = make('feComponentTransfer', { in: i, result: 'held' }, f);
+      for (const c of ['feFuncR', 'feFuncG', 'feFuncB'] as const) make(c, { type: 'table', tableValues: table }, t);
+      // the curve washes colors out a little: they are brought back
+      matrix('held', tone(1 + (1 - optics.white) * 2.2, 1), 'rich');
+      i = 'rich';
+    }
+    return i;
+  };
+  const out = toned('bent', gain);
+  if (optics.relief > 0) {
+    // the light of the bevel multiplies the backdrop (a glow has its color), and adds a little white
+    const a = 0.95 * optics.relief;
+    const add = 0.1 * optics.relief;
+    matrix('light', '1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1', 'lit');
+    make('feComposite', { in: out, in2: 'lit', operator: 'arithmetic', k1: 2 * a, k2: 1 - a, k3: 2 * add, k4: -add }, f);
   }
   return f;
 }
@@ -234,12 +283,18 @@ export function acquire(shape: LensShape, optics: Optics, ready: () => void): { 
     ior: round(shape.ior, 0.01),
     magnify: round(shape.magnify, 0.01),
     fold: round(shape.fold ?? 0, 0.05),
+    polish: round(shape.polish ?? shape.bezel, 0.5),
+    fine: optics.smooth,
   };
   const o: Optics = {
     blur: round(optics.blur, 0.1),
     dispersion: round(optics.dispersion, 0.01),
     saturation: round(optics.saturation, 0.01),
     brightness: round(optics.brightness, 0.01),
+    white: round(optics.white, 0.01),
+    black: round(optics.black, 0.01),
+    relief: round(optics.relief, 0.05),
+    smooth: optics.smooth,
   };
   const key = JSON.stringify([lens, o]);
   let f = filters.get(key);

@@ -4,6 +4,7 @@ import './style.css';
 import { toast, deepGlass, canRefract, type GlassQuality } from 'deep-glass';
 import { createDeepSky, presets, type PresetName } from 'deep-sky-background';
 import { hydrateIcons, icon } from './icons';
+import { canLake, createLake } from './lake/lake';
 
 hydrateIcons();
 
@@ -20,7 +21,7 @@ try {
 }
 let dark = picked ? picked === 'dark' : systemDark.matches;
 
-// ---------- the wallpapers are deep-sky (npm: deep-sky-background) ----------
+// ---------- the wallpapers: a lake of this site's own, and deep-sky (npm: deep-sky-background) ----------
 
 // a living sky drawn on the GPU, off the main thread: one preset per wallpaper, and a new one morphs
 // in. Clear glass shows each preset in its own light, dark glass at night
@@ -40,6 +41,16 @@ const mirroring = refraction === 'mirror' || (refraction && !canRefract());
 const MIRROR =
   '.wp-sky [data-deep-sky-snapshot], .wp-words, .wp-type, .hero h1, .hero .lead, .eyebrow, .section h2, .section h3, .section p, .section li, .section pre, footer p, footer a';
 
+// the lake is for big screens where the glass bends the real backdrop; elsewhere, the sunset first
+const lakeTab = document.querySelector<HTMLElement>('#wallpapers [data-value="lake"]')!;
+const sunsetTab = document.querySelector<HTMLElement>('#wallpapers [data-value="sunset"]')!;
+const startsOnLake = !mirroring && refraction === true && canLake();
+document.body.dataset.wallpaper = startsOnLake ? 'lake' : 'sunset';
+document.body.dataset.sky = startsOnLake ? 'off' : 'on';
+if (!startsOnLake) lakeTab.remove();
+lakeTab.setAttribute('aria-selected', String(startsOnLake));
+sunsetTab.setAttribute('aria-selected', String(!startsOnLake));
+
 let skyPreset: PresetName = SKIES[document.body.dataset.wallpaper!] ?? 'sunset';
 const skyOptions = () => ({
   preset: skyPreset,
@@ -52,7 +63,15 @@ const sky = createDeepSky(document.querySelector<HTMLElement>('.wp-sky')!, {
   // clicks on the glass are for the glass
   clickIgnore: '.dg, a, button, input, textarea, select, label, summary, [role="slider"]',
 });
+const lake = createLake(document.querySelector<HTMLElement>('.wp-lake')!, () => {
+  // no WebGL 2, or a GPU that gave up: the sunset instead
+  if (document.body.dataset.wallpaper === 'lake') sunsetTab.click();
+  lakeTab.remove();
+});
 function showSky(wallpaper: string) {
+  if (wallpaper === 'lake') lake.show(!dark);
+  else lake.hide();
+  tone();
   const preset = SKIES[wallpaper];
   document.body.dataset.sky = preset ? 'on' : 'off';
   // the sky stops while another wallpaper is shown
@@ -64,16 +83,24 @@ function showSky(wallpaper: string) {
   }
 }
 const themeButton = document.querySelector<HTMLElement>('#theme')!;
+// the glass follows what is really behind it: a wallpaper that is dark in both themes gets the dark one
+const NIGHTS = ['synthwave', 'cosmos', 'type'];
+function tone() {
+  const theme = dark || NIGHTS.includes(document.body.dataset.wallpaper!) ? 'dark' : 'light';
+  if (html.dataset.dgTheme !== theme) html.dataset.dgTheme = theme;
+}
 function applyTheme() {
   // the script sees the attribute change and makes every lens again with the dark optics
-  html.dataset.dgTheme = dark ? 'dark' : 'light';
+  tone();
   themeMeta.content = dark ? '#090b16' : '#1b1f3a';
   themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.setAttribute('aria-label', dark ? 'Clear glass' : 'Dark glass');
   sky.set({ theme: skyOptions().theme });
+  if (document.body.dataset.wallpaper === 'lake') lake.show(!dark);
 }
 applyTheme();
+if (startsOnLake) sky.pause();
 systemDark.addEventListener('change', (e) => {
   if (picked) return;
   dark = e.matches;
@@ -124,6 +151,21 @@ $('#wallpapers').addEventListener('dg:change', (e) => {
   document.body.dataset.wallpaper = value;
   showSky(value);
 });
+
+// ---------- past the hero the wallpaper steps back: its words leave, its light is lower, text reads ----------
+
+const wallpaper = $('.wallpaper');
+let dimmed = -1;
+const dim = () => {
+  const t = Math.min(1, Math.max(0, (scrollY - innerHeight * 0.04) / (innerHeight * 0.36)));
+  const v = Math.round(t * 20) / 20;
+  if (v === dimmed) return;
+  dimmed = v;
+  // on the wallpaper only: a value set higher up would restyle the whole page
+  wallpaper.style.setProperty('--away', String(v));
+};
+addEventListener('scroll', dim, { passive: true });
+dim();
 
 // ---------- toasts, sheet, copy ----------
 
@@ -296,8 +338,8 @@ const drop = (e: PointerEvent) => {
 lens.addEventListener('pointerup', drop);
 lens.addEventListener('pointercancel', drop);
 
-// it says hello: a slow drift across the title on load
-target = { x: -60, y: 26 };
+// it says hello: a short drift beside the title on load
+target = { x: 26, y: 18 };
 homing = window.setTimeout(() => {
   target = { ...home };
   run();

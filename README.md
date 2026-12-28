@@ -3,20 +3,21 @@
 **Deep glass for the web.** UI components that refract what is behind them through a curved rim, split it into colors at the edges, catch the light where your pointer is, and stretch like a drop when you press them.
 
 [![npm](https://img.shields.io/npm/v/deep-glass?color=8ab4ff)](https://www.npmjs.com/package/deep-glass)
-[![gzip](https://img.shields.io/badge/gzip-18%20kB%20js%20%2B%207%20kB%20css-8ab4ff)](#size)
+[![gzip](https://img.shields.io/badge/gzip-27%20kB%20js%20%2B%207%20kB%20css-8ab4ff)](#size)
 [![license](https://img.shields.io/badge/license-MIT-8ab4ff)](LICENSE)
 
 **[Live demo →](https://deep-glass.vercel.app)** Drag the loupe, press the buttons, switch to dark glass.
 
 | ![A glass card](.github/assets/card.webp) | ![The same card in dark glass](.github/assets/card-dark.webp) | ![A loupe over a title](.github/assets/loupe.webp) |
 | :--: | :--: | :--: |
-| A card, frosted, with a refracting rim | The same card in [dark glass](#dark-glass) | A loupe: a narrow rim and a magnified middle |
+| A card: clear glass, and a hairline of light | The same card in [dark glass](#dark-glass) | A loupe: a rim that bends and a magnified middle |
 
 ![Every component on a wallpaper](.github/assets/components.webp)
 
 Not a blur. Each pane is a slab of glass: each pixel of its rim is traced through it with Snell's law, so the backdrop bends around the edges like a shop window, with red, green and blue each bending their own way.
 
-- **Real refraction**, from a physical model of the rim: no mirrored copies, no seams at the corners.
+- **Clear, bright glass**: the backdrop shows through, alive and softly out of focus, and bends near the edge, where a hairline of light runs, strong on two opposite corners.
+- **Real refraction**, from a physical model of the rim, with no seams at the corners.
 - **Color fringes** along the rim, where the glass is steepest.
 - **Light that follows you**: the rim lights up on the side facing the pointer (or with the tilt of the phone, where the browser allows it), and a soft glare follows it.
 - **Springy touch**: buttons swell, glow where you touch them, stretch towards your finger and spring back. Selections are glass drops that slide, stretch with their speed, and turn into a magnifying lens when you grab them.
@@ -148,19 +149,19 @@ Tints: `dg--clear`, `dg--frosted`, `dg--dark`, `dg--light`, `dg--tinted`. Sizes:
 
 ## Dark glass
 
-Smoked glass for dark interfaces: a darker tint, a dimmer backdrop, softer highlights, deeper shadows. Every component follows: tiles, drops, switch and slider tracks, separators, the scrim behind sheets.
+Smoked glass for dark interfaces: a darker tint, white text, softer highlights, deeper shadows; bright backdrops are toned down behind it, dark ones are not. Clear glass carries dark text and suits bright or mixed backdrops: over a dark one, take the dark glass. Every component follows: tiles, drops, switch and slider tracks, separators, the scrim behind sheets.
 
 ```html
 <html data-dg-theme="dark">      <!-- the whole page -->
 <html data-dg-theme="auto">      <!-- follows the system's light or dark mode -->
 <section data-dg-theme="dark">   <!-- one part of the page -->
 <div data-dg-theme="light">      <!-- clear glass again, inside a dark part -->
-<button class="dg dg-button dg--dark">Save</button>   <!-- a single pane -->
+<button class="dg dg-button dg--dark">Save</button>   <!-- a single pane (or dg--light) -->
 ```
 
-Switching the attribute is enough: the script sees it, or the system's change in `auto`, and remakes every lens with the dark optics. Panes switched with the `dg--dark` class need `refresh()`.
+Switching the attribute is enough: the script sees it, or the system's change in `auto`, and remakes every lens with the dark optics. Panes switched with the `dg--dark` or `dg--light` class need `refresh()`.
 
-Each tone is a set of custom properties you can override: `--dg-tint`, `--dg-text`, `--dg-shadow`, `--dg-saturation`, `--dg-brightness`, and `--dg-tone-frosted`, `--dg-tone-strong` (drops), `--dg-tone-tile`, `--dg-tone-track`, `--dg-tone-rail`, `--dg-tone-line`, `--dg-tone-rim` (highlight strength), `--dg-tone-glare`, `--dg-tone-scrim`.
+Each tone is a set of custom properties you can override: `--dg-tint`, `--dg-text`, `--dg-shadow`, `--dg-saturation`, `--dg-brightness`, `--dg-whites`, `--dg-blacks`, `--dg-danger`, and `--dg-tone-frosted`, `--dg-tone-bar` (bars, menus, toasts), `--dg-tone-strong` (drops), `--dg-tone-tile`, `--dg-tone-track`, `--dg-tone-rail`, `--dg-tone-line`, `--dg-tone-rim` (highlight strength), `--dg-tone-glare`, `--dg-tone-scrim`.
 
 ## Tuning the glass
 
@@ -172,16 +173,22 @@ Every setting is a CSS custom property: set it on `:root` for the page, on a sec
 | `--dg-bezel` | per component | Width of the rounded rim, px (unitless) |
 | `--dg-thickness` | `bezel × 0.5` | How far bent rays land, px |
 | `--dg-ior` | `1.5` | Index of refraction |
-| `--dg-dispersion` | `0.5` | Color fringes, `0` to `1` |
+| `--dg-dispersion` | `0.35` | Color fringes, `0` to `1` |
 | `--dg-blur` | per component | Frosting, px |
 | `--dg-frost` | `0` | Extra frosting for every pane, px |
-| `--dg-saturation` | `1.7` (dark: `1.45`) | |
-| `--dg-brightness` | `1.05` (dark: `0.84`) | |
+| `--dg-saturation` | `1.55` (dark: `1.5`) | |
+| `--dg-brightness` | `1.06` (dark: `1.05`) | |
+| `--dg-whites` | `1` (dark: `0.72`) | What white becomes behind the glass: under `1`, bright backdrops are toned down and dark ones stay |
+| `--dg-blacks` | `0.07` (dark: `0.115`) | What black becomes |
+| `--dg-polish` | `7` | Width of the edge that gathers light, px (unitless) |
+| `--dg-relief` | `0.5` | How much light the edge gathers, `0` to `1` |
+| `--dg-smooth` | `0` | `1` reads the backdrop four times per pixel: smooth letters under clear glass that magnifies. Held thumbs and drops use it |
 | `--dg-magnify` | `1` | Magnifies the whole pane: a loupe |
-| `--dg-fold` | `1` | Near the edge, the rim turns the view over: a mirrored copy of what is just inside, and shapes that curl round the corners. `0` keeps the view from ever turning over, up to `1.5` reaches deeper |
+| `--dg-fold` | `0.7` | Near the edge, the rim turns the view over: a mirrored copy of what is just inside, and shapes that curl round the corners. `0` keeps the view from ever turning over, up to `1.5` reaches deeper |
 | `--dg-tint` | translucent white (dark: smoke) | The glass color |
-| `--dg-accent` | `#0a84ff` | Tinted buttons, sliders, focus rings |
-| `--dg-on` | `#34c759` | Switches when on |
+| `--dg-veil` | milky white (dark: smoke) | Added to the tint where the backdrop doesn't bend, so that text reads |
+| `--dg-accent` | `#0a6cff` | Tinted buttons, sliders, focus rings |
+| `--dg-on` | `#30c454` | Switches when on |
 | `--dg-shadow` | soft | The shadow under each pane |
 | `--dg-spring` | a bouncy spring | Easing of touch (a CSS `linear()` curve) |
 
@@ -210,9 +217,9 @@ lensMap(shape);                     // the displacement map itself, for your own
 
 ## How it works
 
-1. **The lens.** For each pane, a displacement map is computed on a canvas: the distance of every pixel to the rounded edge gives its place on the rim, a squircle-like profile gives the slope of the glass there, and Snell's law gives how far a ray bends over the glass thickness. The mapping is kept monotonic, so the view never folds back into mirrored copies, and the bending turns gradually around corners.
-2. **The filter.** The map feeds an SVG filter used as `backdrop-filter: url(#…)`: frosting, then three `feDisplacementMap` passes with slightly different strengths, one per color channel, blended back together for the fringes, then saturation. Panes of the same size and settings share one filter.
-3. **The light.** The script tracks the pointer and gives every visible pane a light direction and a glare position as CSS variables; the stylesheet turns them into the specular rim, the bevel and the glare.
+1. **The lens.** For each pane, a displacement map is computed on a canvas: the distance of every pixel to the rounded edge gives its place on the rim, a squircle-like profile gives the slope of the glass there, and Snell's law gives how far a ray bends over the glass thickness. `--dg-fold` sets how far the view may turn over at the very edge, and the bending turns gradually around corners.
+2. **The filter.** The map feeds an SVG filter used as `backdrop-filter: url(#…)`: frosting, one `feDisplacementMap`, then saturation, a tone curve and the light the edge gathers. Clear glass that magnifies takes four displaced readings a fraction of a pixel apart, each leaning from red to blue: smooth letters, and the color fringes. Panes of the same size and settings share one filter.
+3. **The light.** The light on the edge is a picture, drawn once per shape and shown as a `border-image`: no mask, no extra layer for the GPU. The script tracks the pointer, turns that light towards it, and moves the glare.
 4. **The touch.** Presses, pulls and drags are springs: CSS `linear()` easings for releases, a small physics step for the sliding drops, which stretch with their speed.
 
 ## Browser support
@@ -251,29 +258,30 @@ Glass inside glass doesn't refract the page (a browser rule for nested backdrop 
 Glass is drawn by the GPU on every frame where it or what's behind it moves, so deep-glass keeps that work small:
 
 - **Tiny lens maps.** The browser redraws each displacement map on every frame, at a cost that grows with its size. The bending is smooth, so maps hold only about 8 pixels across the rim and the GPU stretches them: a button's map is about 1,600 pixels, and a 420×530 card's is 12,000 instead of 117,000. Across the demo page that's 6 times fewer pixels to redraw on every frame.
-- **Fringes only where they show.** Color fringes take three passes instead of one, so they run only where they spread wider than a pixel, on clear glass.
-- **Light only where you are.** The pointer lights at most four panes, the nearest, and turns the rim of two. The glare is drawn once, then only moved and faded by the GPU, and the bevel's shadows never change. Every box is read before anything is written.
-- **Lighter where it has to be.** When the page stays under 45 frames a second while the light moves, effects go one step at a time: color fringes, then the light of the neighbors, then the refraction of small panes. They come back when there is room again. `quality` picks it by hand: `'auto'` (default) adapts, `'ultra'`, `'high'`, `'medium'` or `'low'` (or `0` to `3`) holds that level. `glass.setQuality()` changes it later, `glass.quality` tells the level in use and `glass.qualityMode` the mode.
+- **Fringes only where they show.** Color fringes take four passes instead of one, so only clear glass that magnifies has them: the thumbs and drops you hold, a loupe.
+- **A rim that costs nothing.** The light on the edge is an ordinary picture. The mask it replaces took a GPU layer per pane on every frame, the largest cost of a page that scrolls.
+- **Light only where you are.** The pointer lights at most four panes, the nearest, and turns the rim of two. The glare is drawn once, then only moved and faded by the GPU, and a page that scrolls under a still pointer turns no rim. Every box is read before anything is written.
+- **Lighter where it has to be.** When the page stays under 45 frames a second while the light moves, effects go one step at a time: color fringes, then the four readings and the light of the neighbors, then the refraction of small panes. They come back when there is room again. `quality` picks it by hand: `'auto'` (default) adapts, `'ultra'`, `'high'`, `'medium'` or `'low'` (or `0` to `3`) holds that level. `glass.setQuality()` changes it later, `glass.quality` tells the level in use and `glass.qualityMode` the mode.
 - **Nothing for what you can't see.** A pane gets its lens only when it comes within a screen of the viewport: a long page starts with the few lenses at the top. Resting switch and slider thumbs are opaque, so they get no lens until you hold them, and hidden drops aren't drawn. Maps are encoded off the main thread, and new lenses are built a few per frame.
 
 - **Mirrors redraw only what moved.** One WebGL context draws every pane. What lies under a pane is drawn in three layers (fixed under the page, the page, fixed over it), each anchored where its content stays and a little larger than the pane: scrolling or dragging a pane only moves the layers, and a layer is drawn again when the pane leaves it or something in it moves. A moving picture (a sky) is redrawn about 22 times a second under clear glass, 8 under frosted glass. On the demo page in Chrome with `?mirror`, the mirrors cost about 60 ms of script a second at rest over a live sky, and 90 while scrolling.
 
-On the demo page, 28 refracting panes scroll at about 80% of the frame rate of the same page with no glass at all.
+On an Intel HD 630, the demo page scrolls with the wheel at 59 frames a second (1536×864 at 125%, `'ultra'`), where 0.3.0's glass held 38 to 54.
 
 ## Size
 
-About 18 kB of JavaScript and 7 kB of CSS, gzipped. No dependencies.
+About 27 kB of JavaScript and 7 kB of CSS, gzipped. No dependencies.
 
 ## Pairs well with
 
-[deep-sky](https://github.com/RaphaelPelerin/deep-sky) ([demo](https://deep-sky-omega.vercel.app)), a living sky for the web: nebulae, sunsets over the sea, gradient meshes. Glass panes over it bend it, and most wallpapers of the [Deep Glass site](https://deep-glass.vercel.app) are deep-sky presets.
+[deep-sky](https://github.com/RaphaelPelerin/deep-sky) ([demo](https://deep-sky-omega.vercel.app)), a living sky for the web: nebulae, sunsets over the sea, gradient meshes. Glass panes over it bend it, and most wallpapers of the [Deep Glass site](https://deep-glass.vercel.app) are deep-sky presets (the lake is drawn for the site, in `demo/src/lake`).
 
 ## Development
 
 ```sh
 npm install
 npm run dev        # the demo, with live reload
-npm test           # the lens math
+npm test           # the lens and rim math
 npm run build      # dist/
 node scripts/capture.mjs   # README images, from the built demo (npm run build:demo)
 ```

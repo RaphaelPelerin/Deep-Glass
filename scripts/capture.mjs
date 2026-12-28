@@ -53,20 +53,25 @@ const shot = async (name, clip) => {
   console.log(`.github/assets/${name}.webp`);
 };
 
+await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
 await page.goto(url, { waitUntil: 'networkidle0' });
-await wait(4000);
+await wait(5000);
 await shot('loupe', await box('#lens', 70));
 
+// no bars over what follows
+const bare = () => page.addStyleTag({ content: '.nav, .dock, .sister, .dg-toasts { visibility: hidden !important }' });
+await bare();
 await page.evaluate(() => document.querySelector('#card').scrollIntoView({ block: 'center', behavior: 'instant' }));
 await page.mouse.move(1150, 320);
 await wait(1200);
 await shot('card', await box('.profile', 60));
-// the same card in dark glass (the demo dims its wallpaper too)
-await page.evaluate(() => (document.documentElement.dataset.dgTheme = 'dark'));
-await wait(1600);
+// the same card in dark glass (the demo's lake goes to night too)
+await page.evaluate(() => document.querySelector('#theme').click());
+await page.mouse.move(1150, 320);
+await wait(5000);
 await shot('card-dark', await box('.profile', 60));
-await page.evaluate(() => (document.documentElement.dataset.dgTheme = 'light'));
-await wait(1200);
+await page.evaluate(() => document.querySelector('#theme').click());
+await wait(4500);
 
 await page.evaluate(() => document.querySelector('#components').scrollIntoView({ block: 'start', behavior: 'instant' }));
 await wait(1200);
@@ -81,13 +86,13 @@ await page.mouse.move(week.x + 64, week.y, { steps: 10 });
 await wait(400);
 await shot('drop', await box('#range', 30));
 await page.mouse.up();
-// the whole board on screen (the wallpaper is fixed: it only exists in the viewport), no bars over it
+// the whole board on screen (the wallpaper is fixed: it only exists in the viewport)
+await page.setViewport({ width: 1440, height: 1800, deviceScaleFactor: 1.5 });
 await page.evaluate(() => {
-  for (const el of document.querySelectorAll('.nav, .dock')) el.style.visibility = 'hidden';
   document.querySelector('.board').scrollIntoView({ block: 'center', behavior: 'instant' });
 });
 await page.mouse.move(700, 880);
-await wait(1400);
+await wait(4000);
 await shot('components', await box('.board', 30));
 
 // the social preview (GitHub, link previews): 1280×640, the title under the loupe and the card

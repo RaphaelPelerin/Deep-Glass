@@ -1,5 +1,6 @@
 import { acquire, release, repaint } from './filters';
 import { mirrorAll, mirrorOff, mirrorOn, mirrorsOff } from './mirror';
+import { rimFor } from './rim';
 import { canRefract, prefersReducedMotion } from './support';
 
 /** the glass material: these refract (or frost) what is behind them */
@@ -57,6 +58,40 @@ const bends = (el: HTMLElement) =>
 const queued = new Set<Pane>();
 let frame = 0;
 
+/** light at rest, as an angle: from the top left */
+const KEY = Math.atan2(-0.8, -0.6);
+const STEPS = 24;
+/** what wears a rim of light */
+const RIMMED = '.dg, .dg-avatar';
+const rimmed = new Map<HTMLElement, { r: number; bevel: number; dark: boolean; w: number; h: number; at: number }>();
+
+/** draws a pane's rim, lit from `angle` */
+function dress(el: HTMLElement, angle = KEY, read = true) {
+  let shape = rimmed.get(el);
+  if (read || !shape) {
+    const cs = getComputedStyle(el);
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    if (w < 2 || h < 2) return;
+    const r = Math.round(radiusOf(el.style.getPropertyValue('--dg-corner') || cs.borderTopLeftRadius, w, h) * 2) / 2;
+    const bevel = Math.min(num(cs, '--dg-polish', 7), Math.min(w, h) / 2);
+    shape = { r, bevel, dark: cs.getPropertyValue('--dg-dark').trim() === '1', w, h, at: shape?.at ?? NaN };
+    rimmed.set(el, shape);
+  }
+  const step = angle === KEY ? KEY : KEY + (Math.round(((angle - KEY) / (2 * Math.PI)) * STEPS) * 2 * Math.PI) / STEPS;
+  shape.at = step;
+  const mine = shape;
+  const rim = rimFor({ radius: shape.r, bevel: shape.bevel, light: step, dark: shape.dark, width: shape.w, height: shape.h, density: Math.min(2, Math.max(1, devicePixelRatio)) }, () => {
+    // still what this pane is waiting for
+    if (rimmed.get(el) === mine && mine.at === step) dress(el, step, false);
+  });
+  if (!rim) return;
+  const value = `url("${rim.url}") ${rim.slice} fill / ${rim.width}px`;
+  if (el.style.getPropertyValue('--dg-rim') !== value) el.style.setProperty('--dg-rim', value);
+  // its own light now: the plain edge of the stylesheet goes
+  if (!el.hasAttribute('data-dg-lit')) el.setAttribute('data-dg-lit', '');
+}
+
 const num = (cs: CSSStyleDeclaration, name: string, fallback: number) => {
   const v = parseFloat(cs.getPropertyValue(name));
   return Number.isFinite(v) ? v : fallback;
@@ -72,7 +107,7 @@ function radiusOf(value: string, w: number, h: number): number {
 
 /** a pane's lens and optics, from its styles; `over` stands for a state it is not in yet */
 function lensOf(el: HTMLElement, w: number, h: number, cs: CSSStyleDeclaration, over: { magnify?: number; strength?: number } = {}) {
-  const bezel = num(cs, '--dg-bezel', 24);
+  const bezel = num(cs, '--dg-bezel', 14);
   const strength = over.strength ?? num(cs, '--dg-refraction', 1);
   return {
     strength,
@@ -85,12 +120,17 @@ function lensOf(el: HTMLElement, w: number, h: number, cs: CSSStyleDeclaration, 
       ior: num(cs, '--dg-ior', 1.5),
       magnify: over.magnify ?? num(cs, '--dg-magnify', 1),
       fold: num(cs, '--dg-fold', 1),
+      polish: num(cs, '--dg-polish', 7),
     },
     optics: {
       blur: num(cs, '--dg-blur', 1.5) + num(cs, '--dg-frost', 0),
       dispersion: quality >= 1 ? 0 : num(cs, '--dg-dispersion', 0.5),
       saturation: num(cs, '--dg-saturation', 1.7),
       brightness: num(cs, '--dg-brightness', 1.05),
+      white: num(cs, '--dg-whites', 1),
+      black: num(cs, '--dg-blacks', 0),
+      relief: num(cs, '--dg-relief', 1),
+      smooth: quality < 2 && num(cs, '--dg-smooth', 0) > 0,
     },
   };
 }
@@ -111,6 +151,7 @@ function updatePane(pane: Pane) {
   const { el, w, h } = pane;
   if (!el.isConnected) return;
   const cs = getComputedStyle(el);
+  dress(el, rimmed.get(el)?.at || KEY);
   const lens = lensOf(el, w, h, cs);
   // slow device, last step: small panes stay frosted (see adapt), but not a loupe that is being
   // held: it is one pane, for a moment, and it is the whole point of holding it
@@ -169,7 +210,6 @@ function queue(pane: Pane) {
   frame ||= requestAnimationFrame(flush);
 }
 
-
 /** re-reads a pane's settings now (after a state that changes `--dg-*` values) */
 export function refresh(el: HTMLElement): void {
   const pane = panes.get(el);
@@ -181,6 +221,8 @@ const stale = new Set<Pane>();
 
 /** re-reads every pane's settings: the visible ones now, a few per frame, the others when they show */
 export function refreshAll(): void {
+  // what wears a rim without being a pane
+  for (const el of rimmed.keys()) if (!panes.has(el)) dress(el);
   for (const pane of panes.values()) {
     if (onScreen.has(pane.el)) queue(pane);
     else stale.add(pane);
@@ -226,13 +268,6 @@ function set(el: HTMLElement, values: Record<string, string>) {
   shown.set(el, last);
 }
 
-/** the light as a CSS gradient angle, rounded so tiny moves change nothing */
-function direction(angle: number): Record<string, string> {
-  const step = Math.PI / 24;
-  const a = Math.round(angle / step) * step;
-  // a gradient pointing away from the light starts bright on the lit side
-  return { '--dg-angle': `${Math.round((Math.atan2(-Math.cos(a), Math.sin(a)) * 180) / Math.PI)}deg` };
-}
 
 /*
  * The glare: a spot of light drawn once, then only moved and faded, which the GPU does without
@@ -458,7 +493,7 @@ function aim(now: number) {
     // the rim turns towards the pointer as it comes, all the way well before it touches
     const pull = Math.min(1, near * 1.6);
     const facing = Math.atan2(pointer.y - (r.top + r.height / 2), pointer.x - (r.left + r.width / 2));
-    l.toAngle = turns.has(i) ? REST + turn(REST, facing) * pull * pull * (3 - 2 * pull) : REST;
+    if (now - scrolledAt > 200) l.toAngle = turns.has(i) ? REST + turn(REST, facing) * pull * pull * (3 - 2 * pull) : REST;
     l.toNear = near;
     l.toX = pointer.x - r.left;
     l.toY = pointer.y - r.top;
@@ -507,13 +542,20 @@ function lightUp(now: number) {
     // each write repaints a lens: the panes by the pointer on every frame, the ones further away,
     // where the light is faint, one frame in three
     if (Math.max(l.near, l.toNear) < 0.7 && pressed?.el !== el && (lightTick + nth++) % 3) continue;
-    set(el, direction(l.angle));
+    if (rimmed.has(el)) dress(el, l.angle, false);
     drawGlare(el, l);
     if (turned && faded && slid) moving.delete(el);
   }
   following = moving.size > 0 || retarget;
   if (following) lightFrame ||= requestAnimationFrame(lightUp);
 }
+
+/** the page scrolls under a still pointer: rims keep their light (turning one draws it again) */
+let scrolledAt = -1000;
+const onScroll = () => {
+  scrolledAt = performance.now();
+  relight();
+};
 
 const relight = () => {
   if (!options.light) return;
@@ -663,6 +705,7 @@ function attach(el: HTMLElement) {
     panes.set(el, pane);
     resizes.observe(el);
   }
+  if (el.matches(RIMMED) && !rimmed.has(el)) dress(el);
   if (el.matches(LIT) && !lit.has(el)) {
     lit.add(el);
     visibility.observe(el);
@@ -692,13 +735,21 @@ export function demote(el: HTMLElement): void {
     onScreen.delete(el);
     dropGlare(el);
   }
+  undress(el);
   el.style.removeProperty('--dg-filter');
   delete el.dataset.dgRefracts;
   mirrorOff(el);
 }
 
+function undress(el: HTMLElement) {
+  if (!rimmed.delete(el)) return;
+  el.style.removeProperty('--dg-rim');
+  el.removeAttribute('data-dg-lit');
+}
+
 function detach(el: HTMLElement) {
   mirrorOff(el);
+  undress(el);
   const pane = panes.get(el);
   if (pane) {
     if (pane.key) release(pane.key);
@@ -719,7 +770,7 @@ function detach(el: HTMLElement) {
   }
 }
 
-const SELECTOR = () => [LIT, ...controls.map(([s]) => s)].join(', ');
+const SELECTOR = () => [LIT, RIMMED, ...controls.map(([s]) => s)].join(', ');
 
 function scan(node: ParentNode | Element) {
   const all = SELECTOR();
@@ -732,7 +783,7 @@ const mutations = MutationObserverLike((records) => {
     for (const n of r.addedNodes) if (n instanceof HTMLElement) scan(n);
     for (const n of r.removedNodes) {
       if (!(n instanceof HTMLElement) || n.isConnected) continue;
-      for (const el of [...panes.keys(), ...lit, ...cleanups.keys()]) {
+      for (const el of [...panes.keys(), ...lit, ...cleanups.keys(), ...rimmed.keys()]) {
         if (!el.isConnected && (el === n || n.contains(el))) detach(el);
       }
     }
@@ -779,7 +830,7 @@ export function start(root: ParentNode, opts: RuntimeOptions): void {
     addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     addEventListener('pointerdown', onPointerDown, { passive: true });
-    addEventListener('scroll', relight, { passive: true, capture: true });
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
     addEventListener('resize', relight, { passive: true });
     addEventListener('deviceorientation', onTilt, { passive: true });
     themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dg-theme'], subtree: true });
@@ -804,7 +855,7 @@ export function start(root: ParentNode, opts: RuntimeOptions): void {
 export function stop(): void {
   mutations.disconnect();
   roots.clear();
-  for (const el of [...panes.keys(), ...lit, ...cleanups.keys()]) detach(el);
+  for (const el of [...panes.keys(), ...lit, ...cleanups.keys(), ...rimmed.keys()]) detach(el);
   mirrorsOff();
   for (const el of document.querySelectorAll<HTMLElement>('[data-dg-refracts]')) {
     el.style.removeProperty('--dg-filter');
@@ -813,7 +864,7 @@ export function stop(): void {
   removeEventListener('pointermove', onPointerMove);
   document.documentElement.removeEventListener('pointerleave', onPointerLeave);
   removeEventListener('pointerdown', onPointerDown);
-  removeEventListener('scroll', relight, { capture: true });
+  removeEventListener('scroll', onScroll, { capture: true });
   removeEventListener('resize', relight);
   removeEventListener('deviceorientation', onTilt);
   themes.disconnect();
