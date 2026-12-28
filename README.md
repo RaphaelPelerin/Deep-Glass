@@ -266,7 +266,7 @@ Glass is drawn by the GPU on every frame where it or what's behind it moves, so 
 
 - **Mirrors redraw only what moved.** One WebGL context draws every pane. What lies under a pane is drawn in three layers (fixed under the page, the page, fixed over it), each anchored where its content stays and a little larger than the pane: scrolling or dragging a pane only moves the layers, and a layer is drawn again when the pane leaves it or something in it moves. A moving picture (a sky) is redrawn about 22 times a second under clear glass, 8 under frosted glass. On the demo page in Chrome with `?mirror`, the mirrors cost about 60 ms of script a second at rest over a live sky, and 90 while scrolling.
 
-On an Intel HD 630, the demo page scrolls with the wheel at 59 frames a second (1536×864 at 125%, `'ultra'`), where 0.3.0's glass held 38 to 54.
+On an Intel HD 630, the demo page scrolls with the wheel at 59 frames a second (1536×864 at 125%, `'ultra'`), where the masked rim it replaces held 38 to 54.
 
 ## Size
 
