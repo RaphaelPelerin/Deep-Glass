@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-dg-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Deep Glass · Glass that bends light</title>
+    <meta
+      name="description"
+      content="UI components made of deep glass: they refract, bend and light up what is behind them. Real lens refraction with color fringes, specular rims and springy touch."
+    />
+    <meta name="theme-color" content="#1b1f3a" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ff7a45%27/%3E%3Cstop offset=%271%27 stop-color=%27%233b61f4%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%272%27 y=%272%27 width=%2728%27 height=%2728%27 rx=%2710%27 fill=%27url(%23g)%27/%3E%3Crect x=%276%27 y=%279%27 width=%2720%27 height=%2714%27 rx=%277%27 fill=%27%23fff%27 fill-opacity=%27.28%27 stroke=%27%23fff%27 stroke-opacity=%27.8%27/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="/assets/index-DevbG9xa.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BsTDx-H2.css">
+  </head>
+  <body data-wallpaper="lake" data-sky="on">
+    <!-- what the glass bends: fixed behind the page -->
+    <div class="wallpaper" aria-hidden="true">
+      <!-- deep-sky, the sister library: a living sky, one preset per wallpaper -->
+      <div class="wp wp-sky"></div>
+      <div class="wp wp-lake"></div>
+      <div class="wp wp-words">
+        <span class="wp-word">deep</span>
+        <span class="wp-word">glass</span>
+      </div>
+      <div class="wp wp-type">
+        <p>deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass</p>
+        <p>refract bend glow refract bend glow refract bend glow refract bend glow</p>
+        <p>light lens light lens light lens light lens light lens light lens light</p>
+        <p>deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass</p>
+        <p>glass prism glass prism glass prism glass prism glass prism glass prism</p>
+        <p>refract bend glow refract bend glow refract bend glow refract bend glow</p>
+        <p>light lens light lens light lens light lens light lens light lens light</p>
+        <p>deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass deep glass</p>
+      </div>
+    </div>
+
+    <header class="nav">
+      <nav class="dg dg-toolbar nav-bar" aria-label="Main">
+        <a class="brand" href="#top" aria-label="Deep Glass, back to top">Deep Glass</a>
+        <hr />
+        <a href="#card">Card</a>
+        <a href="#components">Components</a>
+        <a href="#optics">Optics</a>
+        <a href="#use">Use</a>
+      </nav>
+      <button class="dg dg-icon" id="theme" type="button" aria-label="Dark glass" aria-pressed="false"><i data-icon="moon"></i></button>
+      <a class="dg dg-icon" id="gh" href="https://github.com/RaphaelPelerin/Deep-Glass" aria-label="Deep Glass on GitHub"
+        ><i data-icon="star"></i
+      ></a>
+    </header>
+
+    <main id="top">
+      <!-- ---------- hero ---------- -->
+      <section class="hero">
+        <p class="dg dg-chip pill" id="support"><i data-icon="sparkle"></i><span>Real refraction, in your browser</span></p>
+        <h1>Glass that<br />bends light.</h1>
+        <p class="lead">
+          UI components made of deep glass. They refract what is behind them through a curved rim,
+          split it into colors at the edges, catch the light where your pointer is, and stretch like a
+          drop when you press them.
+        </p>
+        <div class="hero-actions">
+          <a class="dg dg-button dg-button--solid dg-button--lg" href="#use">Get started <i data-icon="arrow"></i></a>
+          <button class="dg dg-button dg-button--lg" id="install" type="button"><span class="mono">npm i deep-glass</span> <i data-icon="copy"></i></button>
+        </div>
+        <div class="dg lens" id="lens" role="img" aria-label="A glass lens you can drag around">
+          <span>Drag me</span>
+        </div>
+      </section>
+
+      <!-- ---------- the card ---------- -->
+      <section class="section split" id="card">
+        <div class="copy">
+          <p class="eyebrow">A real pane of glass</p>
+          <h2>Not a blur. A lens.</h2>
+          <p>
+            Every pane is a slab of glass with a rounded rim. Each pixel of the rim is traced through
+            the glass with Snell's law: the backdrop bends around the edges like a shop window, with
+            red, green and blue each bending their own way.
+          </p>
+          <ul class="facts">
+            <li><i data-icon="sun"></i>The rim lights up on the side facing your pointer.</li>
+            <li><i data-icon="sparkle"></i>Buttons catch a soft glare where it passes.</li>
+            <li><i data-icon="heart"></i>Press a button: it swells, glows where you touch it, stretches towards your finger and springs back.</li>
+          </ul>
+        </div>
+
+        <article class="dg dg-card profile">
+          <div class="dg-avatar avatar"><span>NC</span></div>
+          <div class="who">
+            <h3>Nova Chen</h3>
+            <p>Digital Product Designer</p>
+          </div>
+          <div class="stats">
+            <div class="dg-tile"><span class="dg-stat">148</span><span class="dg-label">Projects</span></div>
+            <div class="dg-tile"><span class="dg-stat">2.4k</span><span class="dg-label">Likes</span></div>
+            <div class="dg-tile"><span class="dg-stat">312</span><span class="dg-label">Comments</span></div>
+          </div>
+          <div class="links">
+            <a class="dg-tile row" href="#card" data-dg-press><i data-icon="globe"></i>Portfolio</a>
+            <a class="dg-tile row" href="#card" data-dg-press><i data-icon="mail"></i>Newsletter</a>
+          </div>
+          <button class="dg dg-button dg-button--solid dg-button--lg dg-button--block" type="button" data-toast="Message sent to Nova">
+            <i data-icon="send"></i>Contact me
+          </button>
+        </article>
+      </section>
+
+      <!-- ---------- components ---------- -->
+      <section class="section" id="components">
+        <p class="eyebrow">Components</p>
+        <h2>Everything an interface needs.</h2>
+        <p class="section-lead">
+          Each one sits right on the wallpaper, so each one bends it. Press, drag and hold them.
+        </p>
+
+        <div class="board">
+          <div class="spot">
+            <h3>Buttons</h3>
+            <div class="row-wrap">
+              <button class="dg dg-button" type="button" data-toast="Saved">Save</button>
+              <button class="dg dg-button dg-button--tinted" type="button" data-toast="Shared">
+                <i data-icon="share"></i>Share
+              </button>
+              <button class="dg dg-button dg-button--solid" type="button" data-toast="Done">Done</button>
+            </div>
+            <div class="row-wrap">
+              <button class="dg dg-icon" type="button" aria-label="Play" data-toast="Playing"><i data-icon="play"></i></button>
+              <button class="dg dg-icon" type="button" aria-label="Like" data-toast="Liked"><i data-icon="heart"></i></button>
+              <button class="dg dg-icon dg--tinted" type="button" aria-label="Add" data-toast="Added"><i data-icon="plus"></i></button>
+              <button class="dg dg-button dg-button--sm" type="button" disabled>Disabled</button>
+            </div>
+          </div>
+
+          <div class="spot">
+            <h3>Chips</h3>
+            <div class="row-wrap" id="chips">
+              <button class="dg dg-chip" type="button" aria-pressed="true"><i data-icon="photo"></i>Photos</button>
+              <button class="dg dg-chip" type="button" aria-pressed="false"><i data-icon="music"></i>Music</button>
+              <button class="dg dg-chip" type="button" aria-pressed="false"><i data-icon="book"></i>Books</button>
+              <button class="dg dg-chip" type="button" aria-pressed="false"><i data-icon="bookmark"></i>Saved</button>
+            </div>
+          </div>
+
+          <div class="spot">
+            <h3>Segmented control</h3>
+            <div class="dg dg-segmented" role="radiogroup" aria-label="Range" id="range">
+              <button role="radio" aria-checked="false" type="button">Day</button>
+              <button role="radio" aria-checked="true" type="button">Week</button>
+              <button role="radio" aria-checked="false" type="button">Month</button>
+              <button role="radio" aria-checked="false" type="button">Year</button>
+            </div>
+            <p class="hint">Click, use the arrow keys, or grab the drop and drag it.</p>
+          </div>
+
+          <div class="spot">
+            <h3>Switches</h3>
+            <div class="stack">
+              <label class="dg-switch"><input type="checkbox" checked /> Wi-Fi</label>
+              <label class="dg-switch"><input type="checkbox" /> Airplane mode</label>
+              <label class="dg-switch"><input type="checkbox" checked disabled /> Locked</label>
+            </div>
+            <p class="hint">Hold the thumb: it becomes a lens. Drag it across.</p>
+          </div>
+
+          <div class="spot">
+            <h3>Sliders</h3>
+            <div class="stack">
+              <div class="slider-row"><i data-icon="sun"></i><div class="dg-slider"><input type="range" value="62" aria-label="Brightness" /></div></div>
+              <div class="slider-row"><i data-icon="music"></i><div class="dg-slider"><input type="range" value="35" aria-label="Volume" /></div></div>
+            </div>
+          </div>
+
+          <div class="spot">
+            <h3>Search field</h3>
+            <label class="dg dg-field"><i data-icon="search"></i><input type="search" placeholder="Search" aria-label="Search" /></label>
+          </div>
+
+          <div class="spot">
+            <h3>Toolbar</h3>
+            <div class="dg dg-toolbar" role="toolbar" aria-label="Edit">
+              <button type="button" aria-label="Edit" data-toast="Edit"><i data-icon="edit"></i></button>
+              <button type="button" aria-label="Share" data-toast="Share"><i data-icon="share"></i></button>
+              <button type="button" aria-label="Bookmark" data-toast="Bookmarked"><i data-icon="bookmark"></i></button>
+              <hr />
+              <button type="button" aria-label="Delete" data-toast="Deleted"><i data-icon="trash"></i></button>
+            </div>
+          </div>
+
+          <div class="spot">
+            <h3>Menu</h3>
+            <div class="dg dg-menu" role="menu" aria-label="Actions">
+              <button role="menuitem" type="button" data-toast="Copied"><i data-icon="copy"></i>Copy</button>
+              <button role="menuitem" type="button" data-toast="Shared"><i data-icon="share"></i>Share</button>
+              <button role="menuitem" type="button" data-toast="Added to favorites"><i data-icon="heart"></i>Favorite</button>
+              <hr />
+              <button role="menuitem" type="button" data-toast="Deleted"><i data-icon="trash"></i>Delete</button>
+            </div>
+          </div>
+
+          <div class="spot">
+            <h3>Dropdowns</h3>
+            <div class="row-wrap">
+              <button class="dg dg-button" type="button" popovertarget="dd-actions">Actions <span class="dg-chevron" aria-hidden="true"></span></button>
+              <button class="dg dg-button" type="button" popovertarget="dd-view">View <span class="dg-chevron" aria-hidden="true"></span></button>
+              <button class="dg dg-icon" type="button" aria-label="Account" popovertarget="dd-user"><i data-icon="user"></i></button>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="dd-actions" aria-label="Actions">
+              <button role="menuitem" type="button" data-toast="Renamed"><i data-icon="edit"></i>Rename<kbd>F2</kbd></button>
+              <button role="menuitem" type="button" data-toast="Duplicated"><i data-icon="copy"></i>Duplicate<kbd>Ctrl D</kbd></button>
+              <button role="menuitem" type="button" popovertarget="dd-share"><i data-icon="share"></i>Share</button>
+              <button role="menuitem" type="button" disabled><i data-icon="mail"></i>Send by mail</button>
+              <hr />
+              <button role="menuitem" type="button" data-danger data-toast="Deleted"><i data-icon="trash"></i>Delete</button>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="dd-share" aria-label="Share">
+              <button role="menuitem" type="button" data-toast="Link copied"><i data-icon="copy"></i>Copy link</button>
+              <button role="menuitem" type="button" data-toast="Sent"><i data-icon="send"></i>Message</button>
+              <button role="menuitem" type="button" popovertarget="dd-export"><i data-icon="arrow"></i>Export as</button>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="dd-export" aria-label="Export as">
+              <button role="menuitem" type="button" data-toast="Exported as PNG"><i data-icon="photo"></i>PNG image</button>
+              <button role="menuitem" type="button" data-toast="Exported as PDF"><i data-icon="book"></i>PDF document</button>
+              <button role="menuitem" type="button" data-toast="Exported as a web page"><i data-icon="globe"></i>Web page</button>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="dd-view" aria-label="View">
+              <div class="dg-menu__label">Show</div>
+              <button role="menuitemcheckbox" aria-checked="true" type="button">Sidebar</button>
+              <button role="menuitemcheckbox" aria-checked="false" type="button">Hidden files</button>
+              <hr />
+              <div class="dg-menu__label">Layout</div>
+              <button role="menuitemradio" aria-checked="true" type="button">Grid</button>
+              <button role="menuitemradio" aria-checked="false" type="button">List</button>
+              <button role="menuitemradio" aria-checked="false" type="button">Columns</button>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="dd-user" data-align="end" aria-label="Account">
+              <button role="menuitem" type="button" data-toast="Profile"><i data-icon="user"></i>Profile</button>
+              <button role="menuitem" type="button" data-toast="Notifications"><i data-icon="bell"></i>Notifications</button>
+              <button role="menuitem" type="button" data-toast="Settings"><i data-icon="sliders"></i>Settings</button>
+            </div>
+            <p class="hint">Share opens submenus. Arrow keys work, or type the start of a label.</p>
+          </div>
+
+          <div class="spot">
+            <h3>Select</h3>
+            <div class="dg dg-select">
+              <select aria-label="City" id="city">
+                <optgroup label="Europe"><option>Amsterdam</option><option>Berlin</option><option>Lisbon</option><option selected>Paris</option><option>Rome</option></optgroup>
+                <optgroup label="America"><option>Montreal</option><option>New York</option><option>São Paulo</option></optgroup>
+                <optgroup label="Asia"><option>Seoul</option><option>Singapore</option><option>Tokyo</option></optgroup>
+              </select>
+            </div>
+            <p class="hint">A real select inside: forms and change events work as usual.</p>
+          </div>
+
+          <div class="spot spot--wide">
+            <h3>Table</h3>
+            <div class="table-head">
+              <label class="dg dg-field"><i data-icon="search"></i><input type="search" placeholder="Search people" aria-label="Search people" data-dg-search="people" /></label>
+            </div>
+            <div class="dg dg-table dg-table--stack" id="people" data-select data-resize="remember" data-page-size="6">
+              <div class="dg-table__scroll">
+                <table>
+                  <thead>
+                    <tr><th scope="col" data-sort>Name</th><th scope="col" data-sort>Team</th><th scope="col" data-sort>Status</th><th scope="col" data-sort>City</th><th scope="col" data-sort="number">Budget</th><th scope="col" data-sort="date">Last seen</th><th scope="col" data-resize="none"><span class="sr">Actions</span></th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Nova Chen</strong></td><td>Product design</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Paris</td><td>€4,820</td><td><time datetime="2026-11-18">18 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Nova Chen" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Élise Martin</strong></td><td>Engineering</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Lyon</td><td>€6,150</td><td><time datetime="2026-11-21">21 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Élise Martin" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Omar Haddad</strong></td><td>Engineering</td><td><span class="dg-badge dg-badge--warning">On leave</span></td><td>Casablanca</td><td>€5,400</td><td><time datetime="2026-10-02">2 Oct 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Omar Haddad" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Sofia Rossi</strong></td><td>Marketing</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Milan</td><td>€3,980</td><td><time datetime="2026-11-12">12 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Sofia Rossi" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Kenji Tanaka</strong></td><td>Research</td><td><span class="dg-badge dg-badge--danger">Left</span></td><td>Tokyo</td><td>€7,200</td><td><time datetime="2026-06-30">30 Jun 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Kenji Tanaka" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Ana Souza</strong></td><td>Support</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>São Paulo</td><td>€2,950</td><td><time datetime="2026-11-23">23 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Ana Souza" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Liam Murphy</strong></td><td>Sales</td><td><span class="dg-badge dg-badge--warning">Invited</span></td><td>Dublin</td><td>€4,100</td><td><time datetime="2026-11-24">24 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Liam Murphy" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Maya Patel</strong></td><td>Research</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Mumbai</td><td>€6,890</td><td><time datetime="2026-11-20">20 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Maya Patel" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Jonas Weber</strong></td><td>Finance</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Berlin</td><td>€5,230</td><td><time datetime="2026-11-05">5 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Jonas Weber" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Zoé Lambert</strong></td><td>Product design</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Brussels</td><td>€4,475</td><td><time datetime="2026-11-19">19 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Zoé Lambert" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Hugo Nilsson</strong></td><td>Sales</td><td><span class="dg-badge dg-badge--danger">Left</span></td><td>Stockholm</td><td>€3,600</td><td><time datetime="2026-03-14">14 Mar 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Hugo Nilsson" popovertarget="row-menu">⋯</button></td></tr>
+                    <tr><td><strong>Aïcha Diallo</strong></td><td>Support</td><td><span class="dg-badge dg-badge--success">Active</span></td><td>Dakar</td><td>€3,120</td><td><time datetime="2026-11-22">22 Nov 2026</time></td><td><button class="dg-table__action" type="button" aria-label="Actions for Aïcha Diallo" popovertarget="row-menu">⋯</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="dg dg-menu" popover role="menu" id="row-menu" data-align="end" aria-label="Row actions">
+              <button role="menuitem" type="button" data-toast="Profile opened"><i data-icon="user"></i>Profile</button>
+              <button role="menuitem" type="button" data-toast="Message sent"><i data-icon="mail"></i>Message</button>
+              <hr />
+              <button role="menuitem" type="button" data-danger data-toast="Removed"><i data-icon="trash"></i>Remove</button>
+            </div>
+            <p class="hint">Click a header to sort, drag its edge to resize the column (double click to fit), tick rows (Shift for a range).</p>
+          </div>
+
+          <div class="spot">
+            <h3>Toasts and sheets</h3>
+            <div class="row-wrap">
+              <button class="dg dg-button" type="button" id="show-toast"><i data-icon="bell"></i>Toast</button>
+              <button class="dg dg-button" type="button" id="open-sheet"><i data-icon="sliders"></i>Sheet</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- optics ---------- -->
+      <section class="section split" id="optics">
+        <div class="copy">
+          <p class="eyebrow">Optics</p>
+          <h2>Tune the glass.</h2>
+          <p>
+            Every setting is a CSS custom property: set it for the page, a section, or one button.
+            These controls change it for the whole page, live.
+          </p>
+          <div class="knobs">
+            <label class="knob"><span>Refraction</span><div class="dg-slider"><input type="range" min="0" max="2.5" step="0.05" value="1" data-var="--dg-refraction" /></div></label>
+            <label class="knob"><span>Color fringes</span><div class="dg-slider"><input type="range" min="0" max="1" step="0.05" value="0.5" data-var="--dg-dispersion" /></div></label>
+            <label class="knob"><span>Frost</span><div class="dg-slider"><input type="range" min="0" max="10" step="0.5" value="0" data-var="--dg-frost" /></div></label>
+            <div class="knob"><span id="quality-label">Quality</span><div class="dg dg-segmented quality" role="radiogroup" aria-labelledby="quality-label" id="quality"><button role="radio" aria-checked="true" type="button" data-value="auto">Auto</button><button role="radio" aria-checked="false" type="button" data-value="ultra">Ultra</button><button role="radio" aria-checked="false" type="button" data-value="high">High</button><button role="radio" aria-checked="false" type="button" data-value="medium">Medium</button><button role="radio" aria-checked="false" type="button" data-value="low">Low</button></div></div>
+            <p class="knob-note" id="quality-note"></p>
+            <label class="knob"><span>Saturation</span><div class="dg-slider"><input type="range" min="1" max="2.5" step="0.05" value="1.15" data-var="--dg-saturation" /></div></label>
+          </div>
+        </div>
+        <div class="dg showcase" id="showcase">
+          <div class="showcase-head">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+          <p class="big">Aa</p>
+          <p>Move the sliders and watch the rim of this pane.</p>
+        </div>
+      </section>
+
+      <!-- ---------- use ---------- -->
+      <section class="section" id="use">
+        <p class="eyebrow">Use it</p>
+        <h2>Two lines of setup.</h2>
+        <p class="section-lead">
+          Plain HTML and CSS classes, so it works with any framework. The script adds the refraction
+          and the interactions; without it, you still get good-looking frosted glass.
+        </p>
+        <div class="dg dg-card code-card">
+          <pre><code>import { deepGlass } from 'deep-glass';
+import 'deep-glass/style.css';
+
+deepGlass();</code></pre>
+          <pre><code>&lt;button class="dg dg-button"&gt;Save&lt;/button&gt;
+
+&lt;div class="dg dg-segmented" role="radiogroup"&gt;
+  &lt;button role="radio" aria-checked="true"&gt;Day&lt;/button&gt;
+  &lt;button role="radio" aria-checked="false"&gt;Week&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;label class="dg-switch"&gt;&lt;input type="checkbox"&gt; Wi-Fi&lt;/label&gt;</code></pre>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Raphael Pelerin</span>
+        <span>Wallpapers behind the glass: pick one below.</span>
+      </footer>
+    </main>
+
+    <!-- the sister library -->
+    <a class="dg dg-button sister" href="https://deep-sky-omega.vercel.app">
+      <svg class="sister-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C33.8 24.5 39.5 30.2 60 32C39.5 33.8 33.8 39.5 32 60C30.2 39.5 24.5 33.8 4 32C24.5 30.2 30.2 24.5 32 4Z" /></svg>
+      <span>See Deep Sky</span>
+      <svg class="sister-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>
+
+    <!-- prototype: the two directions -->
+
+    <!-- wallpapers: the tab bar of the page -->
+    <nav class="dg dg-tabbar dock" role="tablist" aria-label="Wallpaper" id="wallpapers">
+      <button role="tab" aria-selected="true" data-value="lake" type="button"><i data-icon="horizon"></i>Lake</button>
+      <button role="tab" aria-selected="false" data-value="sunset" type="button"><i data-icon="sun"></i>Sunset</button>
+      <button role="tab" aria-selected="false" data-value="mango" type="button"><i data-icon="horizon"></i>Mango</button>
+      <button role="tab" aria-selected="false" data-value="lagoon" type="button"><i data-icon="wave"></i>Lagoon</button>
+      <button role="tab" aria-selected="false" data-value="synthwave" type="button"><i data-icon="grid"></i>Synthwave</button>
+      <button role="tab" aria-selected="false" data-value="cosmos" type="button"><i data-icon="sparkle"></i>Cosmos</button>
+      <button role="tab" aria-selected="false" data-value="type" type="button"><i data-icon="type"></i>Type</button>
+    </nav>
+
+    <dialog class="dg dg-sheet" id="sheet">
+      <h3>Notifications</h3>
+      <p class="sheet-lead">A sheet on a native &lt;dialog&gt;: it springs in, and refracts the page.</p>
+      <div class="stack">
+        <label class="dg-switch"><input type="checkbox" checked /> Allow notifications</label>
+        <label class="dg-switch"><input type="checkbox" /> Show previews</label>
+        <label class="dg-switch"><input type="checkbox" checked /> Sounds</label>
+      </div>
+      <form method="dialog" class="sheet-actions">
+        <button class="dg dg-button" value="cancel">Cancel</button>
+        <button class="dg dg-button dg-button--solid" value="save">Save</button>
+      </form>
+    </dialog>
+
+  </body>
+</html>
